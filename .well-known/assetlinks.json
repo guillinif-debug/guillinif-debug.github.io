@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.guillinifdebug.ubuntufit",
+      "sha256_cert_fingerprints": [
+        "68:24:DF:FC:BF:98:EB:E6:B3:5F:2F:D5:82:9E:F6:37:E0:5C:29:8D:1E:2C:D1:DC:00:91:75:73:75:30:CA:9B"
+      ]
+    }
+  }
+]
