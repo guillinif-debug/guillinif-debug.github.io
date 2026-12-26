@@ -104,7 +104,7 @@ nav{left:50%;right:auto;margin-left:calc(min(540px,100vw - 24px)/-2);width:min(5
 <header><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#b3121f"/><path d="M4 17h6l3-8 5 15 3-7h7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="marca">Ubuntu Med</span><span id="mini" aria-hidden="true"></span></span><small id="sync" class="soft">Cargando contenido…</small><button data-a="go" data-v="biblioteca" data-foco="1" aria-label="Buscar en todo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button></header>
 <main id="main" tabindex="-1"></main>
 <nav id="nav" aria-label="Secciones"><i id="pozo"></i></nav>
-<footer><i>Ubuntu · soy porque somos</i>♥ UBUNTU<br>Material de estudio. No reemplaza guías clínicas ni criterio profesional.</footer>
+<footer><i>Ubuntu · soy porque somos</i>Fabián Guillini · ♥ · UBUNTU<br>Material de estudio. No reemplaza guías clínicas ni criterio profesional.</footer>
 <div id="msg" role="status"></div><input type="file" id="i-lib" hidden>
 <div id="hoja" hidden><div class="hf" data-a="cierra"></div><section class="hc" role="dialog" aria-modal="true" aria-label="Ficha" tabindex="-1"></section></div>
 <script>/* Laminas visuales, graficas, mapas mentales y Bolsillo de Ubuntu Med.
@@ -267,7 +267,7 @@ let mt;const say=t=>{const m=$('msg');m.textContent=t;m.style.display='block';cl
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 
 /* Datos: base compartida + progreso privado. Sin conexión con Claude, usa el navegador. */
-/* IndexedDB: la biblioteca pesa mas de lo que entra en localStorage. «biblioteca» es lo importado; «umed», el progreso y lo editado encima. */
+/* IndexedDB: la biblioteca pesa mas de lo que entra en localStorage. «oficial» es la que publica la pagina, «biblioteca» lo importado encima y «umed» el progreso y lo editado. */
 const idb={db:null,
   abre:()=>new Promise((r,j)=>{const q=indexedDB.open('ubuntu-med',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{idb.db=q.result;idb.db.onversionchange=()=>idb.db.close();r()};q.onerror=()=>j(q.error)}),
   get:k=>new Promise((r,j)=>{const q=idb.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result??null);q.onerror=()=>j(q.error)}),
@@ -276,7 +276,8 @@ const idb={db:null,
   async set(o){try{await idb.pon(o)}catch{await idb.abre();await idb.pon(o)}}};
 let enIdb=false,avisado=false,ultimo=0,escrito=Promise.resolve();
 const noGuarda=()=>{if(!avisado){avisado=true;say('No se pudo guardar en este dispositivo. Descarga una copia desde Cargar contenido.')}};
-const saveLocal=()=>{const o={me:S.me,del:{},at:ultimo=Date.now()};for(const c of COLS){o[c]=Object.fromEntries(Object.entries(S[c]).filter(([i,d])=>d!==base[c]?.[i]));o.del[c]=Object.keys(base[c]||{}).filter(i=>!S[c][i])}
+const cambios=()=>{const o={me:S.me,del:{},at:ultimo};for(const c of COLS){o[c]=Object.fromEntries(Object.entries(S[c]).filter(([i,d])=>d!==base[c]?.[i]));o.del[c]=Object.keys(base[c]||{}).filter(i=>!S[c][i])}return o};
+const saveLocal=()=>{ultimo=Date.now();const o=cambios();
   if(enIdb)escrito=idb.set({umed:o}).then(()=>avisado=false,noGuarda);else if(!ls.set('umed',o))noGuarda()};
 async function put(c,id,d){
   if(mode==='wait')throw Error('La base todavía está cargando.');
@@ -330,14 +331,14 @@ const COR=`<svg class="ecg" viewBox="0 0 1000 200" preserveAspectRatio="none" ar
 /* Instalacion y primera carga */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,puesta=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 let pideInst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();pideInst=e;refresca()});addEventListener('appinstalled',()=>{pideInst=null;refresca()});
-const instala=()=>puesta()||window.claude?'':`<section class="glass" style="margin-bottom:26px"><h2>Instala la app</h2>${pideInst?'<p class="soft">Queda con su icono en la pantalla de inicio y funciona sin internet.</p><button class="main" data-a="instalar">Instalar</button>':IOS?'<p class="soft" style="margin:0">En Safari, toca <b>Compartir</b> y luego <b>Agregar a inicio</b>. Instálala antes de cargar tu biblioteca: en iPhone la app guarda sus datos aparte de Safari.</p>':'<p class="soft" style="margin:0">Abre el menú del navegador y elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</p>'}</section>`;
+const instala=()=>puesta()||window.claude?'':`<section class="glass" style="margin-bottom:26px"><h2>Instala la app</h2>${pideInst?'<p class="soft">Queda con su icono en la pantalla de inicio y funciona sin internet.</p><button class="main" data-a="instalar">Instalar</button>':IOS?'<p class="soft" style="margin:0">En Safari, toca <b>Compartir</b> y luego <b>Agregar a inicio</b>. Úsala siempre desde ese icono: en iPhone la app guarda tu progreso aparte de Safari.</p>':'<p class="soft" style="margin:0">Abre el menú del navegador y elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</p>'}</section>`;
 const vacia=()=>mode!=='wait'&&!Object.keys(S.topics).length&&!Object.keys(S.questions).length;
-const bienvenida=()=>`<section class="glass" style="margin-bottom:26px"><h2>Carga tu biblioteca</h2><p class="soft">Tus apuntes, preguntas y tarjetas no están en esta página: se guardan solo en este dispositivo. Elige tu archivo <b>ubuntu-med.html</b> o una copia de seguridad <b>.json</b>.</p><button class="main" data-a="eligeLib">Elegir archivo</button><p id="i-lst" class="small soft" role="status" style="margin:12px 0 0"></p></section>`;
+const bienvenida=()=>`<section class="glass" style="margin-bottom:26px" role="status">${falloBib?'<h2>No se pudo descargar la biblioteca</h2><p class="soft">Revisa la conexión y vuelve a intentarlo. También puedes cargarla desde un archivo <b>ubuntu-med.html</b> o una copia <b>.json</b>.</p><div class="row"><button class="main" data-a="reintenta">Reintentar</button><button data-a="eligeLib">Elegir archivo</button></div><p id="i-lst" class="small soft" style="margin:12px 0 0"></p>':'<h2>Descargando la biblioteca…</h2><p class="soft" style="margin:0">Apuntes, preguntas y tarjetas. Se hace una sola vez y después funciona sin internet.</p>'}</section>`;
 const V={
 inicio(){
   const vq=vencidas().length,vc=vencidas(null,'cards').length,H=new Date().getHours(),prox=examenes().find(x=>x.d>=0),L=orden2(),x=L[0],fv=favs().map(i=>EST.PK.find(p=>p.id===i)).filter(Boolean),rap=(fv.length?fv:['pcrp','antid','quim','glas','gap','cg'].map(i=>EST.PK.find(p=>p.id===i))).slice(0,6);
   return `<div class="band hero" style="--c:#a30f22"><div class="tx"><p>${H<6?'Buenas noches':H<13?'Buen día':H<20?'Buenas tardes':'Buenas noches'}. Tema de hoy en ${sub(x.s)[0]}</p><h1>${E(x.t)}</h1><p>${E(x.n)}</p><div class="row"><button data-a="lamina" data-id="${x.id}">Estudiar la lámina</button><button class="cl" data-a="go" data-v="biblioteca">Ver materias</button></div></div>${COR}</div>
-  ${vacia()?instala()+bienvenida():''}<h2>Tu plan de hoy</h2><div class="plan"><button data-a="lamina" data-id="${x.id}" style="--k:${sub(x.s)[1]}">${svg('biblioteca')}<span><b>Entender</b><small>Una lámina: ${E(x.t)}</small></span></button><button data-a="rapido" style="--k:#0b4f8a">${svg('practicar')}<span><b>Practicar</b><small>${run&&!run.done?`Sigue donde quedaste: pregunta ${run.i+1} de ${run.ids.length}`:vq?plural(vq,'pregunta para repasar','preguntas para repasar'):'10 preguntas mezcladas'}</small></span></button><button data-a="go" data-v="tarjetas" style="--k:#6044ad">${svg('tarjetas')}<span><b>Recordar</b><small>${vc?plural(vc,'tarjeta para hoy','tarjetas para hoy'):'Tarjetas de repaso'}</small></span></button></div>
+  ${vacia()?bienvenida():''}${instala()}<h2>Tu plan de hoy</h2><div class="plan"><button data-a="lamina" data-id="${x.id}" style="--k:${sub(x.s)[1]}">${svg('biblioteca')}<span><b>Entender</b><small>Una lámina: ${E(x.t)}</small></span></button><button data-a="rapido" style="--k:#0b4f8a">${svg('practicar')}<span><b>Practicar</b><small>${run&&!run.done?`Sigue donde quedaste: pregunta ${run.i+1} de ${run.ids.length}`:vq?plural(vq,'pregunta para repasar','preguntas para repasar'):'10 preguntas mezcladas'}</small></span></button><button data-a="go" data-v="tarjetas" style="--k:#6044ad">${svg('tarjetas')}<span><b>Recordar</b><small>${vc?plural(vc,'tarjeta para hoy','tarjetas para hoy'):'Tarjetas de repaso'}</small></span></button></div>
   <button class="exa" data-a="sec2">${prox&&!prox.d?`<b>Hoy</b><span>es el día de<br><strong>${E(prox.name)}</strong></span>`:prox?`<b>${prox.d}</b><span>${prox.d===1?'día':'días'} para<br><strong>${E(prox.name)}</strong></span>`:'<span><strong>¿Cuándo rindes?</strong><br><span class="soft">Agrega la fecha y verás la cuenta regresiva aquí.</span></span>'}</button>
   ${sigue()}<section class="bq"><div class="tit"><h2>Láminas para entender</h2></div><div class="car">${L.slice(1).map(carta).join('')}</div></section>
   <section class="bq"><div class="tit"><h2>${fv.length?'Tus fichas favoritas':'Consulta rápida'}</h2><button data-a="go" data-v="bolsillo">Ver todas</button></div><div class="pks"><div>${rap.map(ficha1).join('')}</div></div></section>`},
@@ -361,7 +362,7 @@ biblioteca(){
 
 practicar(){
   if(run)return run.done?resultado():pregunta();
-  if(mode!=='wait'&&!Object.keys(S.questions).length)return bPrac('practicar')+vacio('Todavía no hay preguntas','Carga tu biblioteca o crea preguntas a partir de tus apuntes.');
+  if(mode!=='wait'&&!Object.keys(S.questions).length)return bPrac('practicar')+bienvenida();
   return `${bPrac('practicar')}<div class="glass" style="max-width:760px"><div class="grid"><label>Materia<select id="p-s">${opts(arg.s,'Todas mezcladas')}</select></label>
   <label>Tema<select id="p-t">${temas(arg.s)}</select></label><label>Preguntas<select id="p-f"><option value="todas">Todas</option><option value="nuevas">Nunca respondidas</option><option value="falladas">Las que fallé</option><option value="hoy">Para repasar hoy</option></select></label>
   <label>Cantidad: <output id="o-n">20</output> preguntas<input id="p-n" type="range" min="1" max="100" value="20" style="--p:24%"></label>
@@ -459,7 +460,7 @@ const cuenta=()=>plural(filtro($('p-s')?$('p-s').value:arg.s,$('p-f')?.value||'t
 const mezcla=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function start(qs,m,min,s){if(!qs.length)return say('No hay preguntas con esos filtros.');run={ids:qs.map(x=>x.id),i:0,ans:{},flag:{},m,s:s||'',end:m==='simulacro'?Date.now()+min*6e4:0,done:false};keep();go('practicar')}
 const keep=()=>ls.set('umed-run',run);
-function pregunta(){run.ids=run.ids.filter(i=>S.questions[i]);if(!run.ids.length){if(mode==='wait')return '<p class="soft">Recuperando tu práctica…</p>';run=null;keep();return V.practicar()}
+function pregunta(){if(mode==='wait'||bajando&&vacia())return '<p class="soft">Recuperando tu práctica…</p>';run.ids=run.ids.filter(i=>S.questions[i]);if(!run.ids.length){run=null;keep();return V.practicar()}
   run.i=Math.min(run.i,run.ids.length-1);const id=run.ids[run.i],q=S.questions[id],a=run.ans[id],ver=run.m==='estudio'&&a!=null;
   return `<div class="row sp"><span class="soft">Pregunta ${run.i+1} de ${run.ids.length}</span>${run.end?'<b id="reloj" style="font-size:22px"></b>':''}<button data-a="fin">${run.m==='simulacro'?'Terminar y corregir':'Terminar'}</button></div><div class="bar" style="margin:14px 0 24px"><i style="width:${(run.i+1)/run.ids.length*100}%"></i></div>
   <div class="doc"><div class="row" style="margin-bottom:14px">${tag(q.subject)}${q.topic?`<span class="tag">${E(q.topic)}</span>`:''}</div><p class="stem">${E(q.stem)}</p>${q.options.map((o,i)=>`<button class="opt ${ver?(i===q.answer?'ok':i===a?'no':''):a===i?'sel':''}" data-a="ans" data-i="${i}"${ver?' disabled':''}><b>${'ABCDEF'[i]}</b><span>${E(o)}</span></button>`).join('')}${ver?explica(id):''}
@@ -501,11 +502,14 @@ function uneMe(m){for(const[k,d]of Object.entries(m||{})){if(!d||typeof d!=='obj
   else if(k==='leido')putMe(k,{t:{...leido(),...nuevos(leido(),d.t,'at')}});
   else if(k==='favs')putMe(k,{l:[...new Set([...favs(),...(Array.isArray(d.l)?d.l:[])])]});
   else if(/^sim-[\w-]+$/.test(k)||/^fecha-[\w-]+$/.test(k)&&esT(d.name)&&/^\d{4}-\d\d-\d\d$/.test(d.date))putMe(k,d)}}
-async function restaurar(o){const it=Object.keys(SIRVE).flatMap(c=>Object.entries(o[c]||{}).filter(([i,d])=>/^[\w.-]{1,120}$/.test(i)&&d&&SIRVE[c](d)&&!((S[c][i]?.mod||0)>(d.mod||0))).map(([i,d])=>[c,i,d]));
+/* De una copia solo interesa lo que la persona toco: si no, una copia vieja taparia las correcciones de la biblioteca publicada */
+const tocado=d=>d.mod||d.updated||d.reviewed||d.lam;
+async function restaurar(o){const it=Object.keys(SIRVE).flatMap(c=>Object.entries(o[c]||{}).filter(([i,d])=>/^[\w.-]{1,120}$/.test(i)&&d&&SIRVE[c](d)&&(!ofi[c]?.[i]||tocado(d))&&!((S[c][i]?.mod||0)>(d.mod||0))).map(([i,d])=>[c,i,d]));
   if(mode==='wait')throw Error('La app todavía está cargando. Prueba de nuevo.');
-  if(mode==='local'){if(enIdb){const b={};for(const c of COLS)b[c]={...base[c]};for(const[c,i,d]of it)b[c][i]=d;await idb.set({biblioteca:b});base=b;navigator.storage?.persist?.().catch(()=>{})}for(const[c,i,d]of it)S[c][i]=d;saveLocal()}
+  if(mode==='local'){if(enIdb){const b={};for(const c of COLS)b[c]={...impo[c]};for(const[c,i,d]of it)b[c][i]=d;await idb.set({biblioteca:b});impo=b;junta()}for(const[c,i,d]of it)S[c][i]=d;saveLocal()}
   else{let n=0;for(const[c,i,d]of it){await put(c,i,d);if(++n%20===0){const s=$('i-st');if(s)s.textContent=`Guardando ${n} de ${it.length}`;await new Promise(r=>setTimeout(r,600))}}}
   uneMe(o.me);await escrito;return it.length}
+const hecho=n=>n?plural(n,'elemento restaurado','elementos restaurados')+'.':'Copia cargada. Los apuntes ya estaban al día.';
 /* Acepta una copia .json o el archivo ubuntu-med.html completo, que trae la biblioteca adentro */
 async function copiaDe(f){const t=await f.text(),h=/\.html?$/i.test(f.name)||/^\s*</.test(t),m=h&&t.match(/<script[^>]*id="seed"[^>]*>([\s\S]*?)<\/script>/);if(h&&!m)return null;const o=JSON.parse(h?m[1]:t);return o&&(o.questions||o.topics||o.cards||o.me)?o:null}
 const trozos=t=>{const o=[];let c='';for(const l of t.split('\n')){for(let i=0;i<Math.max(1,l.length);i+=9000){const p=l.slice(i,i+9000);if(c&&c.length+p.length>9000){o.push(c);c=''}c+=p+'\n'}}if(c.trim())o.push(c);return o};
@@ -523,7 +527,7 @@ async function pedir(el,p,o={}){if(!el||busy)return;busy=true;el.textContent='Pe
 async function hablar(m){oral.push({role:'user',content:m});busy=true;render();try{const r=await sample(oral,{cache:false});oral.push({role:'assistant',content:r.text})}catch(e){oral.pop();say(falla(e));busy=false;render();if(oral.length&&$('o-t'))$('o-t').value=m;return}busy=false;render();$('chat')?.lastElementChild?.scrollIntoView({block:'nearest'})}
 
 const A={
-eligeLib(){$('i-lib').click()},async instalar(){const p=pideInst;if(!p)return;pideInst=null;await p.prompt();render()},
+eligeLib(){$('i-lib').click()},reintenta(){baja();render()},async instalar(){const p=pideInst;if(!p)return;pideInst=null;await p.prompt();render()},
 lamina(d){ocultaFicha();go('lamina',{id:d.id,de:view==='lamina'?arg.de:{v:view,a:{...arg}}})},deLamina(){if(history.state?.n)return history.back();const b=arg.de;go(b?.v||'biblioteca',b?.a,'vuelve')},masde:d=>{go('biblioteca',{s:d.k,q:d.q,t:'topics'})},
 modo(d){arg.modo=d.m;if(d.m!=='partes')delete arg.p;const y=scrollY;render();scrollTo(0,y);mueve($('main').querySelector('.seg').nextElementSibling,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:420,easing:SU})},
 parte(d){const n=+d.n||0,i=arg.p+(+d.d);if(n&&i>=n){guardaLee(d.id,n-1,n);say('Apunte terminado. Practica para fijarlo.');delete arg.p;arg.modo='tapar';render();scrollTo(0,0);return}arg.p=i;const id=arg.id;guardaLee(id,i,partes(S.topics[id].body).length);render();const s=$('main').querySelector('.seg');scrollTo(0,s.getBoundingClientRect().top+scrollY-90);mueve($('main').querySelector('.parte'),[{transform:`translateX(${+d.d*60}px)`,opacity:0},{transform:'none',opacity:1}],{duration:560,easing:MU})},
@@ -619,23 +623,27 @@ document.addEventListener('change',async e=>{const t=e.target,i=t.id;
   if(i==='b-s'||i==='b-t'){arg[i[2]]=t.value;arg.m=0;$('res').innerHTML=resultados()}
   if(i==='p-s')$('p-t').innerHTML=temas(t.value);if(i==='p-s'||i==='p-f'||i==='p-t')$('p-c').textContent=cuenta();
   if(i==='c-s'){arg.s=t.value;cardState=null;render()}
-  if(i==='i-lib'&&t.files[0]){const st=x=>{const s=$('i-lst');if(s)s.textContent=x};st('Cargando tu biblioteca…');try{const o=await copiaDe(t.files[0]);if(!o)throw Error('Ese archivo no es una copia de Ubuntu Med.');const n=await restaurar(o);render();scrollTo(0,0);say('Listo: '+plural(n,'elemento guardado','elementos guardados')+' en este dispositivo.')}catch(x){t.value='';st(x instanceof SyntaxError?'El archivo está dañado o no es una copia de Ubuntu Med.':x?.message||'No se pudo leer el archivo.')}return}
+  if(i==='i-lib'&&t.files[0]){const st=x=>{const s=$('i-lst');if(s)s.textContent=x};st('Cargando tu biblioteca…');try{const o=await copiaDe(t.files[0]);if(!o)throw Error('Ese archivo no es una copia de Ubuntu Med.');const n=await restaurar(o);render();scrollTo(0,0);say('Listo. '+hecho(n))}catch(x){t.value='';st(x instanceof SyntaxError?'El archivo está dañado o no es una copia de Ubuntu Med.':x?.message||'No se pudo leer el archivo.')}return}
   if(i==='i-f'&&t.files[0]){const f=t.files[0],st=x=>{const s=$('i-st');if(s)s.textContent=x};st('Leyendo '+f.name+'…');arg.file=f.name;const img=f.type.startsWith('image/'),s=$('i-s').value;
-    try{if(/\.(json|html?)$/i.test(f.name)){const o=await copiaDe(f);if(o){const n=await restaurar(o);st(plural(n,'elemento restaurado','elementos restaurados')+'.');return}}
+    try{if(/\.(json|html?)$/i.test(f.name)){const o=await copiaDe(f);if(o){const n=await restaurar(o);st(hecho(n));return}}
       let saved='';if(assets&&(img||/\.pdf$/i.test(f.name))){try{const a=await assets.upload(f);await put('files',nid('f'),{subject:s,name:f.name,asset:a.id,created:today()});saved=' El original quedó en su materia, en Archivos.'}catch{saved=' El original no se pudo guardar.'}}
       if(img)return st(saved?'Imagen procesada.'+saved+' Para leer su texto, envíasela a Claude en el chat.':'Para leer el texto de una imagen, envíasela a Claude en el chat.');
       const x=await leer(f,st);if(!$('i-t'))return;$('i-t').value=x;if(!$('i-n').value)$('i-n').value=f.name.replace(/\.[^.]+$/,'');st(x.trim().length<40?'El archivo no tiene texto legible; quizás está escaneado. Envíaselo a Claude en el chat.'+saved:`Leído completo: ${x.length.toLocaleString('es-AR')} caracteres.`+saved)}
-    catch(x){st('No se pudo leer el archivo. '+(x?.message||''))}}
+    catch(x){st(x instanceof SyntaxError?'El archivo está dañado o no es una copia de Ubuntu Med.':'No se pudo leer el archivo. '+(x?.message||''))}}
 });
 
 /* Arranque */
 let rt;const refresca=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(document.activeElement?.closest('main input,main textarea,main select')||arg.edit||busy||['cargar','oral'].includes(view)||$('main').querySelector('.mapa2,.blq,.tap')||$('main').querySelector('[id^=ai]:not(:empty)'))return;render()},120)};
 const aplica=o=>{for(const c of COLS)S[c]=Object.fromEntries(Object.entries({...base[c],...o[c]}).filter(([i])=>!o.del?.[c]?.includes(i)));S.me=o.me||{};ultimo=o.at||0};
+/* Biblioteca publicada junto a la app. Para actualizarla: nuevo nombre de archivo aca y en el repositorio */
+const OFICIAL='biblioteca-1.json';let ofi={},impo={},bajando=false,falloBib=false;
+const junta=()=>{base={};for(const c of COLS)base[c]={...ofi[c],...impo[c]}};
 async function local(){let o=null;
-  try{await idb.abre();const b=await idb.get('biblioteca');for(const c in b||{})base[c]={...base[c],...b[c]};o=await idb.get('umed');enIdb=true}catch{enIdb=false}
-  aplica(o||ls.get('umed')||{});mode='local';const ok=enIdb||ls.set('umed-ok',1);$('sync').textContent=ok?'Guardado en este dispositivo':'Vista previa, no guarda';if(!ok)say('Este navegador no permite guardar: tu progreso se pierde al cerrar.');refresca()}
+  try{await idb.abre();ofi=await idb.get('oficial')||{};impo=await idb.get('biblioteca')||{};o=await idb.get('umed');enIdb=true;if(ofi.archivo||impo.topics||impo.questions)junta()}catch{enIdb=false}
+  aplica(o||ls.get('umed')||{});bajando=!window.claude&&ofi.archivo!==OFICIAL;mode='local';const ok=enIdb||ls.set('umed-ok',1);$('sync').textContent=ok?'Guardado en este dispositivo':'Vista previa, no guarda';if(!ok)say('Este navegador no permite guardar: tu progreso se pierde al cerrar.');refresca();if(bajando)baja()}
+async function baja(){bajando=true;falloBib=false;try{const r=await fetch(OFICIAL);if(!r.ok)throw Error(r.status);const n={...await r.json(),archivo:OFICIAL};for(const c of COLS)for(const i in impo[c])if(n[c]?.[i]&&!tocado(impo[c][i]))delete impo[c][i];if(enIdb)await idb.set({oficial:n,biblioteca:impo}).catch(noGuarda);const o=cambios();ofi=n;junta();aplica(o);navigator.storage?.persist?.().catch(()=>{})}catch{falloBib=true}bajando=false;refresca()}
 /* La web y la app instalada comparten datos en Android: al volver, se toma lo ultimo que guardo la otra */
-document.addEventListener('visibilitychange',async()=>{if(document.hidden||mode!=='local'||!enIdb)return;try{const o=await idb.get('umed');if(o?.at>ultimo){const b=await idb.get('biblioteca');for(const c in b||{})base[c]=b[c];aplica(o);refresca()}}catch{/* sin conexion a la base: queda lo que esta en memoria */}});
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||mode!=='local'||!enIdb)return;try{const o=await idb.get('umed');if(o?.at>ultimo){impo=await idb.get('biblioteca')||{};junta();aplica(o);refresca()}}catch{/* sin conexion a la base: queda lo que esta en memoria */}});
 async function conecta(){
   try{base=JSON.parse($('seed').textContent);if(!base.questions&&window.claude)for(const o of await Promise.all(FILES.map(async f=>(await fetch(f)).json())))for(const c in o)base[c]={...base[c],...o[c]}}catch{say('No se pudo cargar parte del contenido. Vuelve a abrir la página.')}
   if(!window.claude?.use)return local();

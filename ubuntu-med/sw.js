@@ -38,6 +38,7 @@ async function archivo(req) {
 
 self.addEventListener('fetch', e => {
   const { request: req } = e;
-  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
+  /* La biblioteca ya queda guardada en IndexedDB: guardarla tambien aca ocuparia el doble */
+  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope) || req.url.includes('/biblioteca-')) return;
   e.respondWith(req.mode === 'navigate' ? pagina() : archivo(req));
 });
