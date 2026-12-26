@@ -636,7 +636,7 @@ document.addEventListener('change',async e=>{const t=e.target,i=t.id;
 let rt;const refresca=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(document.activeElement?.closest('main input,main textarea,main select')||arg.edit||busy||['cargar','oral'].includes(view)||$('main').querySelector('.mapa2,.blq,.tap')||$('main').querySelector('[id^=ai]:not(:empty)'))return;render()},120)};
 const aplica=o=>{for(const c of COLS)S[c]=Object.fromEntries(Object.entries({...base[c],...o[c]}).filter(([i])=>!o.del?.[c]?.includes(i)));S.me=o.me||{};ultimo=o.at||0};
 /* Biblioteca publicada junto a la app. Para actualizarla: nuevo nombre de archivo aca y en el repositorio */
-const OFICIAL='biblioteca-1.json';let ofi={},impo={},bajando=false,falloBib=false;
+const OFICIAL='biblioteca-2.json';let ofi={},impo={},bajando=false,falloBib=false;
 const junta=()=>{base={};for(const c of COLS)base[c]={...ofi[c],...impo[c]}};
 async function local(){let o=null;
   try{await idb.abre();ofi=await idb.get('oficial')||{};impo=await idb.get('biblioteca')||{};o=await idb.get('umed');enIdb=true;if(ofi.archivo||impo.topics||impo.questions)junta()}catch{enIdb=false}
