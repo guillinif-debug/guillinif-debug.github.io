@@ -1,9 +1,10 @@
-/* Ubuntu Med sin internet. Subir VERSION cuando cambie algo de fonts/, icons/ o vendor/;
+/* Ubuntu Med sin internet. Subir VERSION cuando cambie algo de fonts/, icons/, img/ o vendor/;
    index.html se pide siempre a la red primero, asi que se actualiza solo.
    Las caches son de todo el dominio: aca solo se tocan las que empiezan con PREFIJO. */
-const PREFIJO = 'ubuntu-med-', VERSION = PREFIJO + '1';
+const PREFIJO = 'ubuntu-med-', VERSION = PREFIJO + '2';
 const BASE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'fonts/figtree-latin.woff2', 'fonts/figtree-latin-ext.woff2',
-  'fonts/figtree-extra.woff2', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'vendor/mammoth.browser.min.js'];
+  'fonts/figtree-extra.woff2', 'fonts/literata-latin.woff2', 'fonts/literata-latin-ext.woff2', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js',
+  'vendor/mammoth.browser.min.js', ...['vacunas', 'neonato-alarma', 'edad-gestacional', 'rodilla', 'sanders', 'barthel', 'katz'].map(n => 'img/' + n + '.webp')];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

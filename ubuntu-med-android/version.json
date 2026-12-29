@@ -1,0 +1,12 @@
+{"versiones": [
+  {"numero": 2, "version": "1.1", "fecha": "2026-12-29", "trae": [
+    "Diseño nuevo, con versión de día y de noche",
+    "Sesiones de 5, 15 o 30 minutos, plan según la fecha de tu examen y cronómetro de 25 minutos",
+    "Lectura más cómoda: tamaño y tipo de letra, notas, subrayado, lectura en voz alta y «No lo entiendo»",
+    "Materias ordenadas por año, con 78 temas, 205 preguntas, 107 tarjetas y 16 láminas más",
+    "Pasa de una pantalla a otra y se desliza con más fluidez",
+    "Colores correctos en teléfonos con el visor web sin actualizar",
+    "Aviso de cada versión nueva y espacio de actualizaciones en «Yo»"]},
+  {"numero": 1, "version": "1.0", "fecha": "2026-12-29", "trae": [
+    "Primera versión: toda la biblioteca dentro de la app, sin internet"]}
+]}
