@@ -3,7 +3,7 @@
 <title>Ubuntu Med</title>
 <meta name="description" content="App de estudio de medicina en español: sesiones de 5, 15 o 30 minutos, plan por fecha de examen, temas con lo esencial primero, notas, subrayados y lectura en voz alta, láminas, preguntas, simulacros, tarjetas, escalas y calculadoras. Funciona sin internet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="2">
+<meta name="pagina" content="3">
 <meta name="theme-color" content="#a30f22">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ubuntu Med">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -442,13 +442,24 @@ const COR=`<div class="ecg" aria-hidden="true"><svg viewBox="0 0 1000 200" prese
 /* Actualizaciones de la app de Android. version.json trae las versiones publicadas, la mas nueva primero; la app 1.0 no sabe decir su numero */
 const APK='../ubuntu-med-android/',APP=window.UbuntuMedApp?{n:UbuntuMedApp.numero?.()||1,v:UbuntuMedApp.version?.()||'1.0'}:null;
 let ver=ls.get('umed-version')||{},verMal='',verYa=false;
+/* Desde la 1.2 la app la baja y la instala sola. paq.f es la fase: '' sin bajar, 'baja', 'lista', 'pone' (instalando) o 'falla'; paq.p el avance y paq.t por que fallo */
+const SOLA=!!window.UbuntuMedApp?.instalar;let paq={f:''};
+const pideApk=t=>{const x=nuevas()[0];if(SOLA&&x)paq=JSON.parse(UbuntuMedApp.apk(+x.numero,t))};
+window.alApk=x=>{const sigue=x.f==='baja'&&paq.f==='baja'&&$('apk-p');paq=x;if(sigue){sigue.style.width=x.p+'%';$('apk-t').textContent=x.p+' %'}else pintaAct()};
 const nuevas=()=>APP?(ver.l||[]).filter(x=>x.numero>APP.n):[];
 const trae=x=>`<ul>${(x.trae||[]).map(y=>`<li>${E(y)}</li>`).join('')}</ul>`;
-async function revisa(){if(!APP||verYa)return;verYa=true;pintaAct();try{const r=await fetch(APK+'version.json',{cache:'no-store',signal:AbortSignal.timeout?.(15e3)});if(!r.ok)throw Error(r.status);const l=(await r.json()).versiones;if(!(l?.[0]?.numero>0))throw Error('version.json');ver={at:Date.now(),l};ls.set('umed-version',ver);verMal=''}catch(e){verMal=e.message==='404'?'Todavía no hay avisos publicados.':'No se pudo revisar. Prueba con internet.'}verYa=false;pintaAct()}
+async function revisa(){if(!APP||verYa)return;verYa=true;pintaAct();try{const r=await fetch(APK+'version.json',{cache:'no-store',signal:AbortSignal.timeout?.(15e3)});if(!r.ok)throw Error(r.status);const l=(await r.json()).versiones;if(!(l?.[0]?.numero>0))throw Error('version.json');ver={at:Date.now(),l};ls.set('umed-version',ver);verMal=''}catch(e){verMal=e.message==='404'?'Todavía no hay avisos publicados.':'No se pudo revisar. Prueba con internet.'}verYa=false;pideApk(false);pintaAct()}
 const pintaAct=()=>{for(const[i,f]of[['act',actual],['av',avisoAct]])if($(i))$(i).outerHTML=f();barra()};
-const avisoAct=()=>{const x=nuevas()[0];return `<div id="av">${x?`<button class="aviso" data-a="actu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Salió la versión ${E(x.version)}</b><small>Toca para ver qué trae y descargarla</small></span></button>`:''}</div>`};
+const avisoAct=()=>{const x=nuevas()[0];return `<div id="av">${x?`<button class="aviso" data-a="actu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>${paq.f==='lista'?`La versión ${E(x.version)} está lista`:`Salió la versión ${E(x.version)}`}</b><small>${paq.f==='lista'?'Toca para instalarla':paq.f==='baja'?'Se está descargando. Toca para ver qué trae':paq.f==='pone'?'Se está instalando':'Toca para ver qué trae y descargarla'}</small></span></button>`:''}</div>`};
+const porFuera=(x,c)=>`<a class="btn ${c}" href="${APK}ubuntu-med.apk?v=${+x.numero}">Descargar ${c?'la versión '+E(x.version):'con el navegador'}</a>`;
+const ponla=x=>{const nota=t=>`<p class="small soft" style="margin:12px 0 0">${t}</p>`,v=E(x.version);
+  return paq.f==='baja'?`<div class="row sp small" role="status"><b>Descargando</b><span id="apk-t">${+paq.p} %</span></div><div class="bar"><i id="apk-p" style="width:${+paq.p}%"></i></div>${nota('Puedes seguir estudiando mientras tanto.')}`
+    :paq.f==='lista'?`<button class="main" data-a="ponApk">Instalar la versión ${v}</button>${nota('La app se cierra unos segundos para instalarse. Ábrela de nuevo y sigues con tu progreso. La primera vez, Android te pide permitir que Ubuntu Med instale apps.')}`
+    :paq.f==='pone'?`<button class="main" disabled>Instalando…</button>${nota('Si tu teléfono pregunta, toca «Actualizar». Cuando la app se cierre, ábrela de nuevo.')}`
+    :paq.f==='falla'?`<p role="status"><b>${E(paq.t)}</b></p><div class="row" style="flex-wrap:wrap"><button class="main" data-a="bajaApk">Probar de nuevo</button>${porFuera(x,'')}</div>`
+    :`<button class="main" data-a="bajaApk">Descargar la versión ${v}</button>${nota('Se instala desde aquí, sin salir de la app. Con wifi se descarga sola.')}`};
 const actual=()=>{if(!APP)return'';const L=nuevas(),x=L[0],h=ver.at?new Date(ver.at):null,cuando=h?fecha(h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0'))+' a las '+h.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
-  return `<section id="act"><h2>Actualizaciones</h2>${x?`<div class="glass sale"><h3>Versión ${E(x.version)}</h3><p class="small soft">Salió el ${fecha(x.fecha)}. Tienes la ${E(APP.v)}.</p>${L.map(trae).join('')}<a class="btn main" href="${APK}ubuntu-med.apk?v=${+x.numero}">Descargar la versión ${E(x.version)}</a><p class="small soft" style="margin:12px 0 0">Cuando termine la descarga, abre el archivo y toca «Actualizar». Tu progreso queda como está.</p></div>`
+  return `<section id="act"><h2>Actualizaciones</h2>${x?`<div class="glass sale"><h3>Versión ${E(x.version)}</h3><p class="small soft">Salió el ${fecha(x.fecha)}. Tienes la ${E(APP.v)}.</p>${L.map(trae).join('')}${SOLA?ponla(x):porFuera(x,'main')+'<p class="small soft" style="margin:12px 0 0">Cuando termine la descarga, abre el archivo y toca «Actualizar». Tu progreso queda como está.</p>'}</div>`
     :`<div class="glass row sp"><span class="cr"><b>${ver.at?'Tienes la última versión':'Tienes la versión '+E(APP.v)}</b><small class="soft">${verYa?'Buscando…':verMal?verMal:ver.at?`Versión ${E(APP.v)}. Revisado el ${cuando}.`:'Todavía no se revisó.'}</small></span><button data-a="revisa"${verYa?' disabled':''}>Buscar</button></div>`}
   ${ver.l?`<details class="lista"><summary><span>Qué trajo cada versión</span></summary><div class="hist">${ver.l.map(y=>`<h3>Versión ${E(y.version)} <small class="soft">${fecha(y.fecha)}</small></h3>${trae(y)}`).join('')}</div></details>`:''}</section>`};
 /* Instalacion y primera carga */
@@ -783,7 +794,7 @@ async function pedir(el,p,o={}){if(!el||busy)return;busy=true;el.textContent='Pe
 async function hablar(m){oral.push({role:'user',content:m});busy=true;render();try{const r=await sample(oral,{cache:false});oral.push({role:'assistant',content:r.text})}catch(e){oral.pop();say(falla(e));busy=false;render();if(oral.length&&$('o-t'))$('o-t').value=m;return}busy=false;render();$('chat')?.lastElementChild?.scrollIntoView({block:'nearest'})}
 
 const A={
-revisa,actu(){go('mas');$('act')?.scrollIntoView({block:'center'})},
+revisa,ponApk(){UbuntuMedApp.instalar()},bajaApk(){pideApk(true);pintaAct();if(paq.f==='lista')UbuntuMedApp.instalar()},actu(){go('mas');$('act')?.scrollIntoView({block:'center'})},
 eligeLib(){$('i-lib').click()},reintenta(){baja();render()},async instalar(){const p=pideInst;if(!p)return;pideInst=null;await p.prompt();render()},
 seguir(){const s=creaSes(ls.get('umed-min')||15);if(!s.p.length)return say('No queda nada pendiente.');pone(s);irSes()},sesSeguir:irSes,sesX(){pone(null);view==='inicio'?render():go('inicio')},min(d){ls.set('umed-min',+d.m);$('main').querySelectorAll('.mins button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===d.m))},
 sesSig(d){const s=sesV();if(!s)return;if(d.ok){ponListo(d.ok,1);if(dudas()[d.ok])A.dudaSi({id:d.ok},null,1)}if(run&&view==='practicar'){run.done||run.ids.forEach(()=>0);run=null;keep()}s.i++;pone(s);irSes()},
@@ -931,7 +942,8 @@ async function conecta(){
   const ready=new Set,timer=setTimeout(()=>{$('sync').textContent='La base tarda en responder'},1e4);
   const oye=(ref,c)=>ref.onSnapshot(s=>{S[c]=Object.fromEntries(Object.entries({...base[c],...Object.fromEntries(s.docs.map(x=>[x.id,x.data()]))}).filter(x=>!x[1].deleted));if(!s.metadata.fromCache)ready.add(c);if(ready.size>=COLS.length+(uid?1:0)){clearTimeout(timer);mode='db';$('sync').textContent=canEdit?'Sincronizado':'Solo lectura'}refresca()},()=>{clearTimeout(timer);$('sync').textContent='Sin conexión con la base'});
   COLS.forEach(c=>oye(db.collection(c),c));if(uid)oye(db.collection('data/users/'+uid),'me');else S.me=ls.get('umed-me')||{}}
-let vuelta=null;function boot(d){d=d||{};if(d.act){vuelta={y:d.y||0,n:(d.f||[]).find(x=>x[0]==='n-x')?.[1]};setTimeout(()=>say('Ubuntu Med se actualizó. Sigues donde estabas.'),900)}run=d.run||ls.get('umed-run');oral=d.oral||[];draft=d.draft||null;arg=d.arg||{};view=VIS[d.view]?d.view:VIS[location.hash.slice(1)]?location.hash.slice(1):'inicio';try{history.scrollRestoration='manual';history.replaceState({v:view,a:arg,y:0,n:0},'')}catch{}render();for(const[i,v]of d.f||[])if($(i))$(i).value=v;conecta();revisa()}
+let vuelta=null;function boot(d){d=d||{};if(d.act){vuelta={y:d.y||0,n:(d.f||[]).find(x=>x[0]==='n-x')?.[1]};setTimeout(()=>say('Ubuntu Med se actualizó. Sigues donde estabas.'),900)}run=d.run||ls.get('umed-run');oral=d.oral||[];draft=d.draft||null;arg=d.arg||{};view=VIS[d.view]?d.view:VIS[location.hash.slice(1)]?location.hash.slice(1):'inicio';try{history.scrollRestoration='manual';history.replaceState({v:view,a:arg,y:0,n:0},'')}catch{}render();for(const[i,v]of d.f||[])if($(i))$(i).value=v;conecta();
+  if(APP){const a=ls.get('umed-app');if(a&&a<APP.n)setTimeout(()=>say(`Listo, ya tienes la versión ${APP.v}.`),900);if(a!==APP.n)ls.set('umed-app',APP.n)}revisa()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,arg,run,oral,draft,y:Math.round(scrollY),act:1,f:[...document.querySelectorAll('main input:not([type=file]),main textarea,main select')].map(e=>[e.id,e.value])}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 if(!window.claude&&'serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -73,6 +73,7 @@ public class Principal extends Activity {
         super.onCreate(guardado);
         marco = new FrameLayout(this);
         setContentView(marco);
+        Actualizador.de(this).pantalla = this;
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             getWindow().setNavigationBarContrastEnforced(false);
@@ -185,6 +186,7 @@ public class Principal extends Activity {
     @Override
     protected void onDestroy() {
         cerrar();
+        if (Actualizador.de(this).pantalla == this) Actualizador.de(this).pantalla = null;
         super.onDestroy();
     }
 
@@ -384,7 +386,7 @@ public class Principal extends Activity {
                     guardarEn(d.getData());
                 }
             }.start();
-        }
+        } else if (pedido == Actualizador.PERMISO) Actualizador.de(this).vuelve();
     }
 
     void guardarEn(Uri destino) {
@@ -462,6 +464,22 @@ public class Principal extends Activity {
         @JavascriptInterface
         public String version() {
             return paquete().versionName;
+        }
+
+        /** La version n esta publicada: la baja si hace falta y devuelve en que fase va. */
+        @JavascriptInterface
+        public String apk(int n, boolean tocado) {
+            return Actualizador.de(Principal.this).pide(n, tocado);
+        }
+
+        @JavascriptInterface
+        public void instalar() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Actualizador.de(Principal.this).instala();
+                }
+            });
         }
 
         @JavascriptInterface
