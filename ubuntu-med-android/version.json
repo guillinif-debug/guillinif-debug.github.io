@@ -1,4 +1,9 @@
 {"versiones": [
+  {"numero": 5, "version": "1.4", "fecha": "2026-12-29", "trae": [
+    "Infectología en fichas: cada uno de sus 20 temas abre en una sola ficha, siempre en el mismo orden",
+    "Cada ficha señala dónde tus apuntes no coinciden, qué les falta y qué dato conviene revisar",
+    "Tus apuntes originales están al final de cada tema, con tus notas y tus subrayados",
+    "Los temas que están en varias materias se enlazan entre sí"]},
   {"numero": 4, "version": "1.3", "fecha": "2026-12-29", "trae": [
     "Cada materia ordenada por temas: el apunte, las preguntas, las tarjetas y la lámina están juntos",
     "Un solo botón para empezar, y para seguir donde ibas",
