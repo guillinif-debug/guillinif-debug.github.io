@@ -1,4 +1,10 @@
 {"versiones": [
+  {"numero": 6, "version": "1.5", "fecha": "2026-12-29", "trae": [
+    "Diseño nuevo en toda la app: tarjetas de vidrio, iconos de colores y una luz propia en cada materia y cada sección",
+    "Cada materia abre con tu progreso, un buscador y sus temas con icono",
+    "Hoy, Materias, Practicar, Consulta y Yo con el mismo estilo, de día y de noche",
+    "Un mensaje rojo tenue te avisa al abrir cuando hay una versión nueva",
+    "Tu progreso, tus notas y tus subrayados quedan como estaban"]},
   {"numero": 5, "version": "1.4", "fecha": "2026-12-29", "trae": [
     "Infectología en fichas: cada uno de sus 20 temas abre en una sola ficha, siempre en el mismo orden",
     "Cada ficha señala dónde tus apuntes no coinciden, qué les falta y qué dato conviene revisar",
