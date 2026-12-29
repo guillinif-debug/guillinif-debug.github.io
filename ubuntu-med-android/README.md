@@ -16,11 +16,13 @@ Para sacar una versión nueva:
 2. Ejecutar `CLAVE=... python3 -I compilar.py --llave ubuntu-med.p12 --salida ubuntu-med.apk`. Toma de `version.json` el número y la versión.
 3. Publicar los dos archivos juntos.
 
-La app lee `version.json` al abrirse. Si hay un número mayor que el suyo, lo anuncia en Hoy, pone un punto en «Yo» y, desde la 1.2, la baja y la instala sin salir de la app (`Actualizador.java`):
+La app lee `version.json` al abrirse. Si hay un número mayor que el suyo, baja un mensaje al abrir (`msj()` en la página), lo anuncia en Hoy, pone un punto en «Yo» y, desde la 1.2, la baja y la instala sin salir de la app (`Actualizador.java`):
 
 - Con wifi la baja sola. Con datos móviles espera a que se toque el botón.
 - Antes de ofrecerla comprueba que sea Ubuntu Med, con un número mayor y la misma firma.
 - La primera vez, Android pide permitir que Ubuntu Med instale apps. Desde Android 12 no hace falta confirmar cada versión, salvo que el teléfono pregunte igual.
 - Android cierra la app para instalarla y hay que abrirla de nuevo. Si algo falla, dice por qué y deja la descarga con el navegador.
+
+La página web también lee `version.json` y muestra una sola vez qué trajo la última versión.
 
 El APK tiene que estar firmado con la misma llave de siempre. Si no, Android no lo acepta como actualización.
