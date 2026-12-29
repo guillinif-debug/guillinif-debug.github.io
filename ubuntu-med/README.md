@@ -3,7 +3,7 @@
 App web instalable (Android, iPhone y computadora) para estudiar medicina. Se publica en `/ubuntu-med/`.
 
 - `index.html`: toda la app.
-- `biblioteca-5.json`: apuntes, preguntas, tarjetas y el índice de temas de cada materia. Se descarga una vez por dispositivo y queda en IndexedDB, así después funciona sin internet.
+- `biblioteca-6.json`: apuntes, preguntas, tarjetas y el índice de temas de cada materia. Se descarga una vez por dispositivo y queda en IndexedDB, así después funciona sin internet.
 - `sw.js`: hace que la app abra sin internet. Subir `VERSION` si cambia algo de `fonts/`, `icons/`, `img/` o `vendor/`.
 - `vendor/`: pdf.js 3.11.174 (Apache-2.0) y mammoth 1.6.0 (BSD-2-Clause), para leer PDF y Word.
 - `fonts/`: Figtree para la app y Literata para leer los temas (las dos OFL-1.1).
@@ -11,7 +11,7 @@ App web instalable (Android, iPhone y computadora) para estudiar medicina. Se pu
 
 ## Corregir o ampliar la biblioteca
 
-1. Guardar la biblioteca corregida con un número nuevo, por ejemplo `biblioteca-6.json`, sin cambiar los identificadores de lo que ya existe.
+1. Guardar la biblioteca corregida con un número nuevo, por ejemplo `biblioteca-7.json`, sin cambiar los identificadores de lo que ya existe.
 2. Poner ese nombre en la constante `OFICIAL` de `index.html` y borrar el archivo anterior.
 
 Cada dispositivo descarga la versión nueva al abrir la app. El progreso y lo que cada persona editó o agregó se conservan.
