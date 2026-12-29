@@ -1,4 +1,6 @@
 {"versiones": [
+  {"numero": 3, "version": "1.2", "fecha": "2026-12-29", "trae": [
+    "Las versiones nuevas llegan solas y se instalan desde la app, sin pasar por el navegador"]},
   {"numero": 2, "version": "1.1", "fecha": "2026-12-29", "trae": [
     "Diseño nuevo, con versión de día y de noche",
     "Sesiones de 5, 15 o 30 minutos, plan según la fecha de tu examen y cronómetro de 25 minutos",
