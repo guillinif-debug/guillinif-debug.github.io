@@ -1,4 +1,10 @@
 {"versiones": [
+  {"numero": 4, "version": "1.3", "fecha": "2026-12-29", "trae": [
+    "Cada materia ordenada por temas: el apunte, las preguntas, las tarjetas y la lámina están juntos",
+    "Un solo botón para empezar, y para seguir donde ibas",
+    "Los temas se abren directo en el contenido: la portada y el índice quedan plegados al final",
+    "Hoy, Practicar y Yo con menos texto y el mismo orden",
+    "Tu progreso, tus notas y tus subrayados quedan como estaban"]},
   {"numero": 3, "version": "1.2", "fecha": "2026-12-29", "trae": [
     "Las versiones nuevas llegan solas y se instalan desde la app, sin pasar por el navegador"]},
   {"numero": 2, "version": "1.1", "fecha": "2026-12-29", "trae": [
