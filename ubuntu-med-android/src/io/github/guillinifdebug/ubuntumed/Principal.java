@@ -239,6 +239,7 @@ public class Principal extends Activity {
             case "webmanifest": return "application/manifest+json";
             case "woff2": return "font/woff2";
             case "png": return "image/png";
+            case "webp": return "image/webp";
             default: return "text/plain";
         }
     }

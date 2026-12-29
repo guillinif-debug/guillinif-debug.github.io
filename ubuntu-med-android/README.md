@@ -8,10 +8,14 @@
 
 ## Actualizaciones
 
-La app baja sola la página nueva y la usa la próxima vez que se abre, así que corregir la biblioteca no necesita otro APK. Hace falta uno nuevo si cambia algo de `src/` o `puente.js`, o si se modifica un archivo de `ubuntu-med/` (letras, íconos, lectores) sin cambiarle el nombre.
+La app baja sola la página nueva y la usa la próxima vez que se abre, así que corregir la biblioteca no necesita otro APK. Hace falta uno nuevo si cambia algo de `src/` o `puente.js`, o si se modifica un archivo de `ubuntu-med/` (letras, íconos, imágenes, lectores) sin cambiarle el nombre.
 
-Para armarlo: subir `VERSION` y `NUMERO` en `compilar.py` y ejecutar
+Para sacar una versión nueva:
 
-    CLAVE=... python3 -I compilar.py --llave ubuntu-med.p12 --salida ubuntu-med.apk
+1. Agregarla al principio de `version.json`, con `numero` uno más que la anterior y qué trae.
+2. Ejecutar `CLAVE=... python3 -I compilar.py --llave ubuntu-med.p12 --salida ubuntu-med.apk`. Toma de `version.json` el número y la versión.
+3. Publicar los dos archivos juntos.
 
-Tiene que estar firmado con la misma llave de siempre. Si no, Android no lo acepta como actualización.
+La app lee `version.json` al abrirse. Si hay un número mayor que el suyo, lo anuncia en Hoy, pone un punto en «Yo» y ahí ofrece la descarga.
+
+El APK tiene que estar firmado con la misma llave de siempre. Si no, Android no lo acepta como actualización.
