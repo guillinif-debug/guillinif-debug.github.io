@@ -51,3 +51,12 @@ Una ficha es un apunte con `"ficha": 1` puesto primero en su tema. Se arma con l
 - Para que la app se sienta fluida: sin `backdrop-filter`, sin animaciones que cambien algo distinto de `transform` u `opacity`, y nada que mida la pantalla en cada paso del deslizamiento.
 
 Para probar en la computadora: `python3 -m http.server` en la raíz del repositorio y abrir `http://localhost:8000/ubuntu-med/`.
+
+### El interior de las materias
+
+Las pantallas de adentro (la materia, el tema, las láminas, las preguntas y las tarjetas) tienen su propio diseño. `adentro()` dice si la pantalla es de adentro y `render()` pone la clase `int` en `body`: todas las reglas de ese diseño cuelgan de `body.int`, así que Hoy, Materias, Practicar, Consulta y Yo no cambian.
+
+- El vidrio es un degradé (`--vid`, `--vid2`) con un filo claro arriba y oscuro abajo (`--fil`). No usar `backdrop-filter`: en el teléfono traba el deslizamiento.
+- Los colores salen de la materia: `tonos()` calcula `--v0` (papel de día), `--v1` (brillo), `--v2` (botón con letra blanca), `--v3` (hondo) y `--v4` (fondo de noche). `TONO` cambia el color de una materia solo adentro.
+- El icono de cada tema lo elige `icoT(nombre, materia)` con la tabla `DIB`: gana la primera expresión que coincide y, si ninguna coincide, usa el icono de la materia. Para un tema nuevo suele alcanzar con lo que hay; si no, sumar una línea a `DIB`.
+- Las unidades plegadas se guardan en `umed-plg` y el filtro no se guarda.
