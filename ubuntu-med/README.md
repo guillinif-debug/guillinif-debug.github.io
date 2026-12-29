@@ -60,4 +60,7 @@ Todas las pantallas comparten un diseño de vidrio sobre un fondo con luz propia
 - Los colores salen de la materia: `tonos()` calcula `--v0` (papel de día), `--v1` (brillo), `--v2` (botón con letra blanca), `--v3` (hondo) y `--v4` (fondo de noche). El brillo de noche tiene un tope para que el rojo no quede neón.
 - El icono de cada tema lo elige `icoT(nombre, materia)` con la tabla `DIB`: gana la primera expresión que coincide y, si ninguna coincide, usa el icono de la materia. Para un tema nuevo suele alcanzar con lo que hay; si no, sumar una línea a `DIB`.
 - Todos los encabezados salen de `cabI(título, detalle, icono)` y las tarjetas de progreso de `tarjP()`; `aro()` dibuja el anillo grande y el chico.
+- Un tema se abre con cuatro solapas (`arg.v`): Contenido, Progreso, Favoritos y Recursos. En Contenido, `tarjetas()` pliega cada sección si hay tres o más. Lo plegado sigue en la página y los adornos no agregan letras, porque los subrayados se guardan por posición. Lo que lleve a un lugar del texto tiene que llamar antes a `abreSec()`.
+- Cuánto se leyó de cada sección va en `S.me.sec` y las guardadas en `S.me.favsec`, por título de la sección.
+- Una foto dentro de un apunte es una línea sola: `![pie](img/carpeta/nombre.webp|ancho|alto)`.
 - Las unidades plegadas se guardan en `umed-plg` y el filtro no se guarda.
