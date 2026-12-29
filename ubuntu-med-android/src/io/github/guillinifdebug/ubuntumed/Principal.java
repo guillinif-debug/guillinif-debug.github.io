@@ -11,6 +11,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -18,10 +19,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.Display;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -46,6 +49,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.util.Collections;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Ubuntu Med para Android. Muestra la misma pagina que se publica en la web, pero con sus archivos dentro del APK:
@@ -54,7 +59,7 @@ import java.util.Collections;
 public class Principal extends Activity {
     static final String HOST = "guillinif-debug.github.io", RAIZ = "/ubuntu-med/", INICIO = "https://" + HOST + RAIZ;
     static final Charset UTF8 = Charset.forName("UTF-8");
-    static final int ELEGIR = 1, GUARDAR = 2, WEBVIEW_MINIMO = 123;
+    static final int ELEGIR = 1, GUARDAR = 2, VISOR_MINIMO = 92;
     static final long MEDIA_HORA = 30 * 60 * 1000L;
 
     FrameLayout marco;
@@ -84,30 +89,44 @@ public class Principal extends Activity {
             abrir(guardado);
         } catch (RuntimeException e) {
             // Falta el visor web de Android o se esta actualizando en este momento
-            pedirVisor("Ubuntu Med necesita «Android System WebView». Instálalo o actívalo desde Google Play y vuelve a abrir la app.");
+            pedirVisor("Ubuntu Med necesita el visor web de Android (WebView). Instálalo o actívalo desde la tienda de tu teléfono y vuelve a abrir la app.");
             return;
         }
-        PackageInfo visor = WebView.getCurrentWebViewPackage();
-        if (visor != null && version(visor.versionName) < WEBVIEW_MINIMO) {
-            pedirVisor("El visor web de tu teléfono es viejo y algunas pantallas pueden verse mal. Actualiza «Android System WebView» desde Google Play.");
-        }
+        masCuadros();
+        if (motor(web.getSettings().getUserAgentString()) < VISOR_MINIMO)
+            pedirVisor("El visor web de tu teléfono es viejo y algunas pantallas pueden verse mal. Búscale una actualización en la tienda de tu teléfono.");
     }
 
-    static int version(String v) {
-        try {
-            return Integer.parseInt(v.split("\\.")[0]);
-        } catch (RuntimeException e) {
-            return WEBVIEW_MINIMO;
-        }
+    /** Version del motor web. No sirve la del paquete: Huawei numera su visor con la version de EMUI. */
+    static int motor(String agente) {
+        Matcher m = Pattern.compile("Chrome/(\\d+)").matcher(agente == null ? "" : agente);
+        return m.find() ? Integer.parseInt(m.group(1)) : VISOR_MINIMO;
+    }
+
+    /** Pide la frecuencia mas alta de la pantalla: varios telefonos dejan a 60 Hz a las apps que no la piden. */
+    void masCuadros() {
+        Display d = getWindowManager().getDefaultDisplay();
+        Display.Mode m = d.getMode(), mejor = m;
+        for (Display.Mode x : d.getSupportedModes())
+            if (x.getPhysicalWidth() == m.getPhysicalWidth() && x.getPhysicalHeight() == m.getPhysicalHeight()
+                && x.getRefreshRate() > mejor.getRefreshRate()) mejor = x;
+        if (mejor == m) return;
+        WindowManager.LayoutParams p = getWindow().getAttributes();
+        p.preferredDisplayModeId = mejor.getModeId();
+        getWindow().setAttributes(p);
     }
 
     void pedirVisor(String texto) {
         new AlertDialog.Builder(this).setTitle(R.string.nombre).setMessage(texto)
-            .setPositiveButton("Abrir Google Play", new DialogInterface.OnClickListener() {
+            .setPositiveButton("Abrir la tienda", new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface d, int b) {
                     PackageInfo p = WebView.getCurrentWebViewPackage();
-                    afuera(Uri.parse("https://play.google.com/store/apps/details?id=" + (p == null ? "com.google.android.webview" : p.packageName)));
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + (p == null ? "com.google.android.webview" : p.packageName))));
+                    } catch (ActivityNotFoundException e) {
+                        avisar("Este teléfono no tiene una tienda de aplicaciones.");
+                    }
                 }
             }).setNegativeButton("Ahora no", null).show();
     }
@@ -115,7 +134,7 @@ public class Principal extends Activity {
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     void abrir(Bundle guardado) {
         web = new WebView(this);
-        web.setBackgroundColor(Color.TRANSPARENT);
+        web.setBackgroundColor(getColor(R.color.fondo));
         WebSettings a = web.getSettings();
         a.setJavaScriptEnabled(true);
         a.setDomStorageEnabled(true);
@@ -235,12 +254,16 @@ public class Principal extends Activity {
         return (i < 6 ? puente + h : h.substring(0, i) + puente + h.substring(i)).getBytes(UTF8);
     }
 
-    long instalada() {
+    PackageInfo paquete() {
         try {
-            return getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
-        } catch (Exception e) {
-            return 0;
+            return getPackageManager().getPackageInfo(getPackageName(), 0);
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new IllegalStateException(e);
         }
+    }
+
+    long instalada() {
+        return paquete().lastUpdateTime;
     }
 
     static byte[] leer(InputStream s) throws IOException {
@@ -289,7 +312,9 @@ public class Principal extends Activity {
             String h = new String(n, UTF8);
             if (!h.contains("<title>Ubuntu Med</title>") || !h.contains("const OFICIAL=") || !h.trim().endsWith("</html>")) return false;
             File f = new File(getFilesDir(), "index.html"), t = new File(getFilesDir(), "index.tmp");
-            byte[] actual = f.exists() && f.lastModified() > instalada() ? leer(new FileInputStream(f)) : leer(getAssets().open("web/index.html"));
+            byte[] propia = leer(getAssets().open("web/index.html"));
+            if (numero(h) < numero(new String(propia, UTF8))) return false;
+            byte[] actual = f.exists() && f.lastModified() > instalada() ? leer(new FileInputStream(f)) : propia;
             if (java.util.Arrays.equals(actual, n)) return false;
             FileOutputStream o = new FileOutputStream(t);
             try {
@@ -301,6 +326,12 @@ public class Principal extends Activity {
         } finally {
             c.disconnect();
         }
+    }
+
+    /** Numero que la pagina lleva en <meta name="pagina">. Evita cambiar la del APK por una publicada antes. */
+    static int numero(String h) {
+        Matcher m = Pattern.compile("<meta name=\"pagina\" content=\"(\\d{1,6})\">").matcher(h);
+        return m.find() ? Integer.parseInt(m.group(1)) : 1;
     }
 
     // ---------- fuera de la app ----------
@@ -419,6 +450,17 @@ public class Principal extends Activity {
                     }
                 }
             });
+        }
+
+        /** Con estos dos la pagina sabe si salio una version nueva (ver version.json). */
+        @JavascriptInterface
+        public int numero() {
+            return paquete().versionCode;
+        }
+
+        @JavascriptInterface
+        public String version() {
+            return paquete().versionName;
         }
 
         @JavascriptInterface

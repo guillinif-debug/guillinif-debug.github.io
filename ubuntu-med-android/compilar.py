@@ -5,13 +5,13 @@
 
 Solo necesita Python 3 y Java 11 a 21 en Linux. Las herramientas se bajan de Maven Central y se
 comprueban con su SHA-256. La llave de firma no va en el repositorio."""
-import argparse, hashlib, os, re, shutil, struct, subprocess, sys, urllib.request, zipfile
+import argparse, hashlib, json, os, re, shutil, struct, subprocess, sys, urllib.request, zipfile
 from pathlib import Path
 
-VERSION, NUMERO = '1.0', 1            # subir los dos en cada version nueva
 MIN, TARGET = 26, 36                  # Android 8 en adelante
 AQUI = Path(__file__).resolve().parent
 PAGINA = AQUI.parent / 'ubuntu-med'
+ULTIMA = json.loads((AQUI / 'version.json').read_text('utf8'))['versiones'][0]    # lo que la app anuncia; agregar arriba cada version nueva
 CENTRAL = 'https://repo1.maven.org/maven2/'
 HERRAMIENTAS = {
     'android.jar': ('org/robolectric/android-all/16-robolectric-13921718/android-all-16-robolectric-13921718.jar', '8b74a0a137330658d2f33f0dc715d42734f74ba8b2d7014fc2e95aa40d3f682d'),
@@ -95,7 +95,7 @@ def main():
     corre(h / 'aapt2', 'compile', '--dir', AQUI / 'res', '-o', t / 'res.zip')
     corre(h / 'aapt2', 'link', '-o', t / 'base.apk', '-I', h / 'android.jar', '--manifest', AQUI / 'AndroidManifest.xml',
           '--java', t / 'java', '-A', t / 'activos', '--min-sdk-version', MIN, '--target-sdk-version', TARGET,
-          '--version-code', NUMERO, '--version-name', VERSION, t / 'res.zip')
+          '--version-code', ULTIMA['numero'], '--version-name', ULTIMA['version'], t / 'res.zip')
     fuentes = [*(AQUI / 'src').rglob('*.java'), *(t / 'java').rglob('*.java')]
     corre('javac', '-nowarn', '-encoding', 'UTF-8', '--release', '8', '-classpath', h / 'android.jar',
           '-d', t / 'clases', *fuentes)

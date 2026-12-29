@@ -1,0 +1,9 @@
+{"versiones": [
+  {"numero": 2, "version": "1.1", "fecha": "2026-12-29", "trae": [
+    "Diseño nuevo, con versión de día y de noche",
+    "Pasa de una pantalla a otra y se desliza más parejo",
+    "Se ven bien los colores en teléfonos Huawei y en visores web de 2021 en adelante",
+    "Espacio de actualizaciones en «Yo», con aviso cuando sale una versión nueva"]},
+  {"numero": 1, "version": "1.0", "fecha": "2026-12-29", "trae": [
+    "Primera versión: toda la biblioteca dentro de la app, sin internet"]}
+]}
