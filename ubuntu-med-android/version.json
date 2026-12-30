@@ -1,4 +1,9 @@
 {"versiones": [
+  {"numero": 7, "version": "1.6", "fecha": "2026-12-30", "trae": [
+    "Ginecología y Obstetricia en el orden de tu Notion: 31 temas con su texto completo y 114 fotos",
+    "Cada tema se abre en tarjetas por sección, con icono y cuánto leíste de cada una",
+    "Solapas nuevas en cada tema: Contenido, Progreso, Favoritos y Recursos",
+    "Las fichas y los apuntes de antes quedan en Recursos, y tu progreso se conserva"]},
   {"numero": 6, "version": "1.5", "fecha": "2026-12-29", "trae": [
     "Diseño nuevo en toda la app: tarjetas de vidrio, iconos de colores y una luz propia en cada materia y cada sección",
     "Cada materia abre con tu progreso, un buscador y sus temas con icono",

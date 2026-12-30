@@ -3,7 +3,7 @@
 App web instalable (Android, iPhone y computadora) para estudiar medicina. Se publica en `/ubuntu-med/`.
 
 - `index.html`: toda la app.
-- `biblioteca-5.json`: apuntes, preguntas, tarjetas y el índice de temas de cada materia. Se descarga una vez por dispositivo y queda en IndexedDB, así después funciona sin internet.
+- `biblioteca-7.json`: apuntes, preguntas, tarjetas y el índice de temas de cada materia. Se descarga una vez por dispositivo y queda en IndexedDB, así después funciona sin internet.
 - `sw.js`: hace que la app abra sin internet. Subir `VERSION` si cambia algo de `fonts/`, `icons/`, `img/` o `vendor/`.
 - `vendor/`: pdf.js 3.11.174 (Apache-2.0) y mammoth 1.6.0 (BSD-2-Clause), para leer PDF y Word.
 - `fonts/`: Figtree para la app y Literata para leer los temas (las dos OFL-1.1).
@@ -11,7 +11,7 @@ App web instalable (Android, iPhone y computadora) para estudiar medicina. Se pu
 
 ## Corregir o ampliar la biblioteca
 
-1. Guardar la biblioteca corregida con un número nuevo, por ejemplo `biblioteca-6.json`, sin cambiar los identificadores de lo que ya existe.
+1. Guardar la biblioteca corregida con un número nuevo, por ejemplo `biblioteca-7.json`, sin cambiar los identificadores de lo que ya existe.
 2. Poner ese nombre en la constante `OFICIAL` de `index.html` y borrar el archivo anterior.
 
 Cada dispositivo descarga la versión nueva al abrir la app. El progreso y lo que cada persona editó o agregó se conservan.
@@ -60,4 +60,11 @@ Todas las pantallas comparten un diseño de vidrio sobre un fondo con luz propia
 - Los colores salen de la materia: `tonos()` calcula `--v0` (papel de día), `--v1` (brillo), `--v2` (botón con letra blanca), `--v3` (hondo) y `--v4` (fondo de noche). El brillo de noche tiene un tope para que el rojo no quede neón.
 - El icono de cada tema lo elige `icoT(nombre, materia)` con la tabla `DIB`: gana la primera expresión que coincide y, si ninguna coincide, usa el icono de la materia. Para un tema nuevo suele alcanzar con lo que hay; si no, sumar una línea a `DIB`.
 - Todos los encabezados salen de `cabI(título, detalle, icono)` y las tarjetas de progreso de `tarjP()`; `aro()` dibuja el anillo grande y el chico.
+- Un tema se abre con cuatro solapas (`arg.v`): Contenido, Progreso, Favoritos y Recursos. En Contenido, `tarjetas()` pliega cada sección si hay tres o más. Lo plegado sigue en la página y los adornos no agregan letras, porque los subrayados se guardan por posición. Lo que lleve a un lugar del texto tiene que llamar antes a `abreSec()`.
+- Cuánto se leyó de cada sección va en `S.me.sec` y las guardadas en `S.me.favsec`, por título de la sección.
+- Una foto dentro de un apunte es una línea sola: `![pie](img/carpeta/nombre.webp|ancho|alto)`.
 - Las unidades plegadas se guardan en `umed-plg` y el filtro no se guarda.
+
+### Ginecología y Obstetricia: apuntes de Notion
+
+Los 31 temas siguen el orden de los documentos de Notion (18 de Ginecología y 13 de Obstetricia). El primer apunte de cada tema (`n-gine-NN`, `n-obs-NN`) es el documento completo, con sus fotos en `img/gine/`. Después van las fichas (`f-gine-NN`) y los apuntes que ya estaban, sin cambios de texto ni de id. Las fotos con marca de otro sitio llevan la fuente en el pie; no se sumaron las de rótulos ilegibles ni las de pacientes. En una lista, dos espacios antes del guion marcan un punto de segundo nivel y cuatro uno de tercero.
