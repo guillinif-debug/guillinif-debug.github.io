@@ -3,7 +3,7 @@
 App web instalable (Android, iPhone y computadora) para estudiar medicina. Se publica en `/ubuntu-med/`.
 
 - `index.html`: toda la app.
-- `biblioteca-8.json`: apuntes, preguntas, tarjetas y el índice de temas de cada materia. Se descarga una vez por dispositivo y queda en IndexedDB, así después funciona sin internet.
+- `biblioteca-9.json`: apuntes, preguntas, tarjetas y el índice de temas de cada materia. Se descarga una vez por dispositivo y queda en IndexedDB, así después funciona sin internet.
 - `sw.js`: hace que la app abra sin internet. Subir `VERSION` si cambia algo de `fonts/`, `icons/`, `img/` o `vendor/`.
 - `vendor/`: pdf.js 3.11.174 (Apache-2.0) y mammoth 1.6.0 (BSD-2-Clause), para leer PDF y Word.
 - `fonts/`: Figtree para la app y Literata para leer los temas (las dos OFL-1.1).
@@ -11,7 +11,7 @@ App web instalable (Android, iPhone y computadora) para estudiar medicina. Se pu
 
 ## Corregir o ampliar la biblioteca
 
-1. Guardar la biblioteca corregida con un número nuevo, por ejemplo `biblioteca-8.json`, sin cambiar los identificadores de lo que ya existe.
+1. Guardar la biblioteca corregida con un número nuevo, por ejemplo `biblioteca-10.json`, sin cambiar los identificadores de lo que ya existe.
 2. Poner ese nombre en la constante `OFICIAL` de `index.html` y borrar el archivo anterior.
 
 Cada dispositivo descarga la versión nueva al abrir la app. El progreso y lo que cada persona editó o agregó se conservan.
@@ -71,4 +71,4 @@ Los 31 temas siguen el orden de los documentos de Notion (18 de Ginecología y 1
 
 ### Temas en ruta
 
-Un apunte con `"ruta": 1` se muestra como un camino: cada `##` sin texto es un capítulo numerado y cada `###` una cápsula, que se lee sola en pantalla con «Siguiente». «Lo esencial» es el primer `##` y lleva texto propio. En las preguntas, la línea en negrita que termina en `?` tapa lo que sigue hasta la próxima pregunta. Los ids empiezan con `r-`; el documento original queda entero después, en Recursos.
+Un apunte con `"ruta": 2` se lee por capítulos: cada `##` sin texto es un capítulo y cada `###` un subtema. La entrada del tema muestra «Lo esencial» y la lista de capítulos, sin solapas. Un capítulo es una sola hoja con un subtema abierto por vez, un solo color y el mismo formato en todos. No usar tarjetas de colores ni esquemas (`"ruta": 1`): se descartaron. «Lo esencial» es el primer `##` y lleva texto propio. En las preguntas, la línea en negrita que termina en `?` tapa lo que sigue hasta la próxima pregunta. Los ids empiezan con `r-`; el documento original queda entero después, en Recursos.
