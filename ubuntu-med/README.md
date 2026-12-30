@@ -67,4 +67,4 @@ Todas las pantallas comparten un diseño de vidrio sobre un fondo con luz propia
 
 ### Ginecología y Obstetricia: apuntes de Notion
 
-Los 31 temas siguen el orden de los documentos de Notion (18 de Ginecología y 13 de Obstetricia). El primer apunte de cada tema (`n-gine-NN`, `n-obs-NN`) es el documento completo, con sus fotos en `img/gine/`. Después van las fichas (`f-gine-NN`) y los apuntes que ya estaban, sin cambios de texto ni de id. Solo se sumaron fotos sin marca de otro sitio, sin rótulos ilegibles y sin pacientes. En una lista, dos espacios antes del guion marcan un punto de segundo nivel y cuatro uno de tercero.
+Los 31 temas siguen el orden de los documentos de Notion (18 de Ginecología y 13 de Obstetricia). El primer apunte de cada tema (`n-gine-NN`, `n-obs-NN`) es el documento completo, con sus fotos en `img/gine/`. Después van las fichas (`f-gine-NN`) y los apuntes que ya estaban, sin cambios de texto ni de id. Las fotos con marca de otro sitio llevan la fuente en el pie; no se sumaron las de rótulos ilegibles ni las de pacientes. En una lista, dos espacios antes del guion marcan un punto de segundo nivel y cuatro uno de tercero.
