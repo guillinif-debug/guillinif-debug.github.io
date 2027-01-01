@@ -3,7 +3,7 @@
 <title>Ubuntu Med</title>
 <meta name="description" content="App de estudio de medicina en español: cada materia ordenada por temas, con apuntes, preguntas, tarjetas y láminas juntos. Plan por fecha de examen, simulacros, escalas y calculadoras. Funciona sin internet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="17">
+<meta name="pagina" content="18">
 <meta name="theme-color" content="#a30f22">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ubuntu Med">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -358,11 +358,12 @@ body.int{font-family:var(--u);-webkit-font-smoothing:antialiased}.int :is(h1,h2,
 /* fotos de los apuntes: marco claro con borde del color de la materia (página 17) */
 .int .fig .foto{padding:6px;border-radius:24px;background:#fff;border:1.5px solid color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:var(--fil),0 8px 22px -14px rgba(0,0,0,.45)}.int .fig .foto img{border-radius:17px;max-height:620px;object-fit:contain}.int .fig{margin:18px 0 20px}.int .fig figcaption{padding:0 6px}
 .mapa pre{margin:0;padding:14px 16px;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;color:var(--ink)}.mapa{margin:12px 0 16px}
-/* lectura de Infectología: gris suave, negritas nítidas, subtítulos verdes con línea fina y más aire entre viñetas (CSS de Fabián, con su versión de día) */
-.int .txt.m-infecto{max-width:720px;margin-inline:auto;font-size:16px;line-height:1.72;color:var(--d0,#334155) var(--d1,#cbd5e1)}
-.int .txt.m-infecto :is(strong,b){color:var(--d0,#0f172a) var(--d1,#f8fafc);font-weight:600}
-.int .txt.m-infecto h3:not(.caja h3){margin:2rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--d0,rgba(15,23,42,.1)) var(--d1,rgba(255,255,255,.08));font-size:1.08rem;font-weight:600;color:var(--d0,#15803d) var(--d1,#86efac)}
-.int .txt.m-infecto li{margin-bottom:.85rem}.int .txt.m-infecto li::marker{color:var(--d0,rgba(21,128,61,.6)) var(--d1,rgba(134,239,172,.65))}
+/* lectura de los temas (página 18, CSS de Fabián, con su versión de día): gris suave, negritas nítidas, subtítulos del color de la materia con línea fina y más aire entre viñetas. Infectología usa el verde que eligió. El tamaño sigue a «Tamaño, letra y hoja» (--lt). */
+.int .txt{--sub:var(--k);max-width:720px;margin-inline:auto;font-size:var(--lt,16px);line-height:1.72;color:var(--d0,#334155) var(--d1,#cbd5e1)}
+.int .txt.m-infecto{--sub:var(--d0,#15803d) var(--d1,#86efac)}
+.int .txt :is(strong,b){color:var(--d0,#0f172a) var(--d1,#f8fafc);font-weight:600}
+.int .txt h3:not(.caja h3):not(.sec>:first-child){margin:2rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--d0,rgba(15,23,42,.1)) var(--d1,rgba(255,255,255,.08));font-size:1.08em;font-weight:600;color:var(--sub)}
+.int .txt li{margin-bottom:.85rem}.int .txt li::before{background:var(--sub);opacity:.65}
 </style>
 <script>/* Visores web anteriores a Chrome 123: no conocen color-mix() o lo pintan mal en las sombras. Cada mezcla se calcula aca y queda como variable junto al color de su materia */
 if(!CSS.supports('color','light-dark(red,red)'))(()=>{
