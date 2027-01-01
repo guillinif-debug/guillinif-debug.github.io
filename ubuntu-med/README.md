@@ -54,11 +54,9 @@ Para probar en la computadora: `python3 -m http.server` en la raíz del reposito
 
 ### El diseño de las pantallas
 
-Todas las pantallas comparten un diseño mate sobre un fondo parejo, y sus reglas cuelgan de `body.int`, que está siempre puesta. Las cinco de la barra (Hoy, Materias, Practicar, Consulta y Yo) llevan además `body.ext`, con el color de su sección y la marca arriba. `adentro()` dice si la pantalla es de adentro y `render()` pone o saca `ext`.
+Todas las pantallas comparten un diseño de vidrio sobre un fondo con luz propia, y sus reglas cuelgan de `body.int`, que está siempre puesta. Las cinco de la barra (Hoy, Materias, Practicar, Consulta y Yo) llevan además `body.ext`, con el color de su sección y la marca arriba. `adentro()` dice si la pantalla es de adentro y `render()` pone o saca `ext`.
 
-- Desde la página 14 la capa «Diseño sobrio», al final del estilo, manda sobre lo anterior: `--vid` y `--vid2` son planos, `--fil` es un borde fino sin reflejo y la luz de fondo queda al 7-8%. No usar `backdrop-filter`: en el teléfono traba el deslizamiento.
-- El color fuerte de la materia va solo en la acción principal (`.main`). El botón activo del menú y de los años usa un tinte azulado (`--sel`); las pestañas y el ícono del título, un tinte de la materia (`--tin`, `--tint`).
-- En un tema en secciones, «Lo esencial» queda fijo y abierto (`.fija`) y las demás secciones se separan con una línea fina, con el color de la materia en viñetas e íconos y una sola barra de avance, la de arriba.
+- El vidrio es un degradé (`--vid`, `--vid2`) con un filo claro arriba y oscuro abajo (`--fil`). No usar `backdrop-filter`: en el teléfono traba el deslizamiento.
 - Los colores salen de la materia: `tonos()` calcula `--v0` (papel de día), `--v1` (brillo), `--v2` (botón con letra blanca), `--v3` (hondo) y `--v4` (fondo de noche). El brillo de noche tiene un tope para que el rojo no quede neón.
 - El icono de cada tema lo elige `icoT(nombre, materia)` con la tabla `DIB`: gana la primera expresión que coincide y, si ninguna coincide, usa el icono de la materia. Para un tema nuevo suele alcanzar con lo que hay; si no, sumar una línea a `DIB`.
 - Todos los encabezados salen de `cabI(título, detalle, icono)` y las tarjetas de progreso de `tarjP()`; `aro()` dibuja el anillo grande y el chico.
