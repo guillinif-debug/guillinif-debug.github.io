@@ -1,0 +1,87 @@
+# Ubuntu Med
+
+App web instalable (Android, iPhone y computadora) para estudiar medicina. Se publica en `/ubuntu-med/`.
+
+- `index.html`: toda la app.
+- `biblioteca-10.json`: apuntes, preguntas, tarjetas y el índice de temas de cada materia. Se descarga una vez por dispositivo y queda en IndexedDB, así después funciona sin internet.
+- `sw.js`: hace que la app abra sin internet. Subir `VERSION` si cambia algo de `fonts/`, `icons/`, `img/` o `vendor/`.
+- `vendor/`: pdf.js 3.11.174 (Apache-2.0) y mammoth 1.6.0 (BSD-2-Clause), para leer PDF y Word.
+- `fonts/`: Figtree para la app y Literata para leer los temas (las dos OFL-1.1).
+- `img/`: ilustraciones de las láminas.
+
+## Corregir o ampliar la biblioteca
+
+1. Guardar la biblioteca corregida con un número nuevo, por ejemplo `biblioteca-11.json`, sin cambiar los identificadores de lo que ya existe.
+2. Poner ese nombre en la constante `OFICIAL` de `index.html` y borrar el archivo anterior.
+
+Cada dispositivo descarga la versión nueva al abrir la app. El progreso y lo que cada persona editó o agregó se conservan.
+
+El progreso queda solo en cada dispositivo. Para pasarlo a otro: Yo, Cargar contenido, Descargar todo; y ese archivo se carga en la misma pantalla del otro dispositivo.
+
+## Cómo se ordenan los temas
+
+`temario` dice qué va en cada tema, materia por materia:
+
+```
+"infecto": {
+  "u": [["Cuadros graves", [["Meningitis y encefalitis", [apuntes], [bancos], [preguntas], [tarjetas], [láminas]], …]], …],
+  "r": [exámenes y resúmenes], "x": [portadas e índices], "rq": [preguntas sueltas], "rc": [tarjetas sueltas]
+}
+```
+
+- Todo va por identificador, salvo el nombre de la unidad y del tema. El primer apunte de la lista es el que se abre; los demás aparecen en «Cambiar».
+- Un tema cuenta como estudiado cuando se marcó cualquiera de sus apuntes.
+- Lo que no está en `temario` no se pierde: un apunte nuevo aparece en «Lo que agregaste», y una pregunta o tarjeta se ubica por su tema o queda en las listas completas.
+
+### Fichas
+
+Una ficha es un apunte con `"ficha": 1` puesto primero en su tema. Se arma con los apuntes de ese tema, siempre en el mismo orden: Lo esencial, Qué es y por qué pasa, Cómo se presenta, Cómo se diagnostica, Cómo se trata y Errores típicos de examen. Los temas que no son una enfermedad tienen su propio orden, pero empiezan y terminan igual.
+
+- El tema abre siempre en la ficha. Practicar, los temas enlazados y «Tus apuntes originales» van al final, y cada apunte tiene un botón para volver a la ficha.
+- Si dos apuntes dicen cosas distintas o falta una parte, se señala y no se completa. Los recuadros se reconocen por su título: `> ### Tus apuntes no coinciden`, `> ### Falta en tus apuntes` y `> ### Dato para revisar`.
+- `fu` guarda lo consultado fuera de los apuntes para «Dato para revisar»: `[[nombre, dirección], …]`.
+- `enlaces` junta el mismo tema en varias materias: `[["infecto|Tuberculosis", "farmab|Antituberculosos"], …]`. Cada uno muestra los demás en «También en».
+
+`previa` dice en qué línea de cada apunte empieza el contenido. Lo anterior (portada, índice, cómo estudiarlo) se muestra plegado al final, pero sigue primero en el HTML: los subrayados se guardan por posición en el texto. Si alguien edita ese apunte en su dispositivo, el corte deja de aplicarse.
+
+## Cambiar `index.html`
+
+- `<meta name="pagina">` es el número de la página. La app de Android no reemplaza su página por una publicada con un número menor: subirlo en cada cambio de diseño o de funciones.
+- Los colores de día y de noche se escriben `var(--d0,color de día) var(--d1,color de noche)`, no `light-dark()`: los visores web anteriores a Chrome 123, como los de muchos Android sin actualizar, no lo entienden. `color-mix()` sí se puede usar con `--c`, `--k`, `--a` o `--ink` como primer color: para esos visores se calcula al abrir.
+- Para que la app se sienta fluida: sin `backdrop-filter`, sin animaciones que cambien algo distinto de `transform` u `opacity`, y nada que mida la pantalla en cada paso del deslizamiento.
+
+Para probar en la computadora: `python3 -m http.server` en la raíz del repositorio y abrir `http://localhost:8000/ubuntu-med/`.
+
+### El diseño de las pantallas
+
+Todas las pantallas comparten un diseño de vidrio sobre un fondo con luz propia, y sus reglas cuelgan de `body.int`, que está siempre puesta. Las cinco de la barra (Hoy, Materias, Practicar, Consulta y Yo) llevan además `body.ext`, con el color de su sección y la marca arriba. `adentro()` dice si la pantalla es de adentro y `render()` pone o saca `ext`.
+
+- El vidrio es un degradé (`--vid`, `--vid2`) con un filo claro arriba y oscuro abajo (`--fil`). No usar `backdrop-filter`: en el teléfono traba el deslizamiento.
+- Desde la página 16 la capa «HarmonyOS 7», al final del estilo, manda sobre lo anterior: vidrio líquido con un filo de luz suave en las esquinas, esquinas de 24 en tarjetas y 20 en renglones, azul HarmonyOS (`--hm`, `--hmt`) para lo elegido en el menú, los años y las pestañas, barra de abajo flotante y más angosta, y un borde de luz que recorre la tarjeta de progreso dos veces al abrirla. La luz donde se toca la pone un `pointerdown` al final del código, y nunca entra a `#texto`: los subrayados se guardan por posición.
+- Los colores salen de la materia: `tonos()` calcula `--v0` (papel de día), `--v1` (brillo), `--v2` (botón con letra blanca), `--v3` (hondo) y `--v4` (fondo de noche). El brillo de noche tiene un tope para que el rojo no quede neón.
+- El icono de cada tema lo elige `icoT(nombre, materia)` con la tabla `DIB`: gana la primera expresión que coincide y, si ninguna coincide, usa el icono de la materia. Para un tema nuevo suele alcanzar con lo que hay; si no, sumar una línea a `DIB`.
+- Todos los encabezados salen de `cabI(título, detalle, icono)` y las tarjetas de progreso de `tarjP()`; `aro()` dibuja el anillo grande y el chico.
+- Un tema se abre con cuatro solapas (`arg.v`): Contenido, Progreso, Favoritos y Recursos. En Contenido, `tarjetas()` pliega cada sección si hay tres o más. Lo plegado sigue en la página y los adornos no agregan letras, porque los subrayados se guardan por posición. Lo que lleve a un lugar del texto tiene que llamar antes a `abreSec()`.
+- Cuánto se leyó de cada sección va en `S.me.sec` y las guardadas en `S.me.favsec`, por título de la sección.
+- Una foto dentro de un apunte es una línea sola: `![pie](img/carpeta/nombre.webp|ancho|alto)`.
+- Las unidades plegadas se guardan en `umed-plg` y el filtro no se guarda.
+
+### Ginecología y Obstetricia: apuntes de Notion
+
+Los 31 temas siguen el orden de los documentos de Notion (18 de Ginecología y 13 de Obstetricia). El primer apunte de cada tema (`n-gine-NN`, `n-obs-NN`) es el documento completo, con sus fotos en `img/gine/`. Después van las fichas (`f-gine-NN`) y los apuntes que ya estaban, sin cambios de texto ni de id. Las fotos con marca de otro sitio llevan la fuente en el pie; no se sumaron las de rótulos ilegibles ni las de pacientes. En una lista, dos espacios antes del guion marcan un punto de segundo nivel y cuatro uno de tercero.
+
+### Infectología: apuntes de Notion
+
+Los 26 temas siguen el orden de la base de Notion «Temas de los finales de Infectología» (de «1. Vacuna y profilaxis» a «Parcial 2° sífilis»). El primer apunte de cada tema (`n-infecto-NN`) es la página completa, con sus fotos en `img/infecto/`. Después van las fichas (`f-infecto-NN`) y los apuntes que ya estaban, sin cambios de texto ni de id; Antibióticos y Guía de tratamientos, que no están en Notion, quedan en «Más apuntes de Infectología». Los diagramas de Notion (mermaid) se pasan a un recuadro «Esquema» con viñetas, y los mapas de texto van en un bloque de ancho fijo (` ``` `). Desde la página 17 las fotos de todos los apuntes llevan marco claro con borde del color de la materia, Desde la página 18 el texto de todos los temas (`.txt`) usa la lectura que pidió Fabián: gris suave, negritas nítidas, subtítulos con línea fina y más aire entre viñetas. Los subtítulos y las viñetas toman `--sub`, que es el color de la materia (`--k`), salvo Infectología (`.txt.m-infecto`), que usa verde. El tamaño base es 16 px y sigue a «Tamaño, letra y hoja».
+
+### Temas en ruta
+
+Un apunte con `"ruta": 2` se lee por capítulos: cada `##` sin texto es un capítulo y cada `###` un subtema. La entrada del tema muestra «Lo esencial» y la lista de capítulos, sin solapas. Un capítulo es una sola hoja con un subtema abierto por vez, un solo color y el mismo formato en todos. No usar tarjetas de colores ni esquemas (`"ruta": 1`): se descartaron. «Lo esencial» es el primer `##` y lleva texto propio. En las preguntas, la línea en negrita que termina en `?` tapa lo que sigue hasta la próxima pregunta. Los ids empiezan con `r-`; el documento original queda entero después, en Recursos.
+
+### Simulacros
+
+La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`source` que empieza con «Simulacro » o «Simulador », con diez preguntas o más), uno por materia y uno mezclado. Se entra desde Hoy y Practicar. Un archivo o una materia con preguntas nuevas aparece sin tocar el código.
+
+- Cada uno tiene hasta 30 preguntas. Hasta 5 son para escribir: salen de las tarjetas de esos mismos simuladores, con el dorso como respuesta modelo. `preg(id)` devuelve una u otra.
+- Lo escrito se guarda en `run.ans` y lo corrige la propia persona al terminar (`run.nota`: 1, 0,5 o 0). Lo que no se corrigió no cuenta en el puntaje.
+- El resultado se muestra por tema si todo es de una materia, y por materia si es mezclado.
