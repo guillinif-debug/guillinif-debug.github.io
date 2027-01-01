@@ -72,3 +72,11 @@ Los 31 temas siguen el orden de los documentos de Notion (18 de Ginecología y 1
 ### Temas en ruta
 
 Un apunte con `"ruta": 2` se lee por capítulos: cada `##` sin texto es un capítulo y cada `###` un subtema. La entrada del tema muestra «Lo esencial» y la lista de capítulos, sin solapas. Un capítulo es una sola hoja con un subtema abierto por vez, un solo color y el mismo formato en todos. No usar tarjetas de colores ni esquemas (`"ruta": 1`): se descartaron. «Lo esencial» es el primer `##` y lleva texto propio. En las preguntas, la línea en negrita que termina en `?` tapa lo que sigue hasta la próxima pregunta. Los ids empiezan con `r-`; el documento original queda entero después, en Recursos.
+
+### Simulacros
+
+La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`source` que empieza con «Simulacro » o «Simulador », con diez preguntas o más), uno por materia y uno mezclado. Se entra desde Hoy y Practicar. Un archivo o una materia con preguntas nuevas aparece sin tocar el código.
+
+- Cada uno tiene hasta 30 preguntas. Hasta 5 son para escribir: salen de las tarjetas de esos mismos simuladores, con el dorso como respuesta modelo. `preg(id)` devuelve una u otra.
+- Lo escrito se guarda en `run.ans` y lo corrige la propia persona al terminar (`run.nota`: 1, 0,5 o 0). Lo que no se corrigió no cuenta en el puntaje.
+- El resultado se muestra por tema si todo es de una materia, y por materia si es mezclado.
