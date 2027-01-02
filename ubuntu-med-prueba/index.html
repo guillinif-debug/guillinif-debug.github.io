@@ -1432,7 +1432,7 @@ function cambiaCap(ant,k){const vieja=()=>{pintaR();med=null;scrollTo(0,0);if(en
   if(!vivo()||!ant||!nu||g(ant)<0||g(ant)!==g(k)||!nu.classList.contains('vis')){vieja();entrada();return}
   const c=$('texto'),D=c.closest('.doc'),r=e=>e.getBoundingClientRect(),V=T.filter(s=>s.classList.contains('vis')),oD=r(D),oC=r(c),oS=new Map(V.map(s=>[s,r(s)])),y0=r(nu.querySelector('.tit')).top;
   document.querySelectorAll('.fantasma').forEach(e=>e.remove());const so=V.find(s=>s.classList.contains('ab')&&s!==nu),Q=e=>!e.matches('.tit,.st,.sx,.sp1,.sb,.num,.fav'),hn0=oS.get(nu).height;let gh=null;
-  if(so){const C=[...so.children].filter(Q);if(C.length){gh=document.createElement('div');gh.className='fantasma';gh.setAttribute('aria-hidden','true');gh.style.cssText=`position:absolute;left:0;right:0;top:${C[0].getBoundingClientRect().top-oS.get(so).top-parseFloat(getComputedStyle(C[0]).marginTop)}px;pointer-events:none`;gh.append(...C.map(e=>e.cloneNode(true)))}}
+  if(so){const C=[...so.children].filter(Q);if(C.length){gh=document.createElement('div');gh.className='fantasma';gh.setAttribute('aria-hidden','true');gh.style.cssText=`position:absolute;left:0;right:0;top:${C[0].getBoundingClientRect().top-oS.get(so).top-parseFloat(getComputedStyle(C[0]).marginTop)}px;pointer-events:none`;gh.style.setProperty('display','block','important');gh.append(...C.map(e=>e.cloneNode(true)))}}
   paraAnim();pintaR();med=null;if(gh)so.append(gh);
   const h=topeV(),t=y0>=h&&y0<=innerHeight*.45?y0:nu.matches('.prim')?null:h;
   if(t==null)scrollTo(0,0);else scrollTo(0,Math.max(0,scrollY+r(nu.querySelector('.tit')).top-t));
