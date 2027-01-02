@@ -99,3 +99,8 @@ La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`
 - Al entrar a un capítulo o volver al índice, entrada corta (`entrada()`), sin el salto de antes.
 - Temas con solapas sueltas (`secc`): la tarjeta cambia de alto suave al abrir y al cerrar.
 - Cambio de pantalla (`entra`): misma curva, 320 ms. La próxima página es la 22.
+
+### Página 22: fondo de lectura más oscuro de noche
+- `--papel` de noche pasó a casi negro en las cuatro hojas (sepia #14120f, blanca #101219, verde #0e130f, vidrio #0d1113).
+- Las tarjetas de lectura llevan arriba un degradé suave del color de la materia (`--k` al 11%), salvo la hoja vidrio, que ya tiene el suyo. Sin desenfoque, para no trabar el celular.
+- La próxima página es la 23.
