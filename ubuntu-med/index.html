@@ -389,6 +389,15 @@ body.int:not(.ext):has(main>.doc.con2:not(.una)) header{max-width:1328px}}
 :root[data-theme=dark]:not([data-papel=vidrio]) :is(.int .doc.con2 #texto,.int .txt .sec.ta:not(.vis)){background-image:linear-gradient(180deg,color-mix(in srgb,var(--k) 11%,transparent),transparent 260px)!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-papel=vidrio]) :is(.int .doc.con2 #texto,.int .txt .sec.ta:not(.vis)){background-image:linear-gradient(180deg,color-mix(in srgb,var(--k) 11%,transparent),transparent 260px)!important}}
 </style>
+<script>
+/* Cuentas: la vuelta de Google o de un correo de Ubuntu Med trae datos en la direccion. Se guardan y se limpia la direccion antes de que la pagina la lea */
+(()=>{try{const u=new URL(location.href),h=new URLSearchParams(location.hash.slice(1)),q=u.searchParams,o={};
+  for(const k of['access_token','refresh_token','expires_in','expires_at','type','error','error_description','error_code'])if(h.has(k))o[k]=h.get(k);
+  for(const k of['code','enlace','clave','error','error_description','error_code'])if(q.has(k))o[k]=q.get(k);
+  if(!Object.keys(o).length)return;window.__umedVuelta=o;
+  for(const k of['code','enlace','clave','error','error_description','error_code'])u.searchParams.delete(k);
+  history.replaceState(history.state,'',u.pathname+u.search)}catch(e){}})();
+</script>
 <script>/* Visores web anteriores a Chrome 123: no conocen color-mix() o lo pintan mal en las sombras. Cada mezcla se calcula aca y queda como variable junto al color de su materia */
 if(!CSS.supports('color','light-dark(red,red)'))(()=>{
 const E=document.querySelector('style'),M=[],R=document.createElement('style'),ya=new Set,INK=['#10131a','#eef1f6'],PAPEL=['#ffffff','#161c1f'];
@@ -741,11 +750,11 @@ const idb={db:null,
   pon:o=>new Promise((r,j)=>{const t=idb.db.transaction('kv','readwrite');for(const k in o)t.objectStore('kv').put(o[k],k);t.oncomplete=()=>r();t.onerror=t.onabort=()=>j(t.error)}),
   /* iOS puede cortar la conexion en segundo plano: se reabre y se prueba una vez mas */
   async set(o){try{await idb.pon(o)}catch{await idb.abre();await idb.pon(o)}}};
-let enIdb=false,avisado=false,ultimo=0,escrito=Promise.resolve();
+let enIdb=false,avisado=false,ultimo=0,escrito=Promise.resolve(),nube=null;
 const noGuarda=()=>{if(!avisado){avisado=true;say('No se pudo guardar en este dispositivo. Descarga una copia desde Cargar contenido.')}};
 const cambios=()=>{const o={me:S.me,del:{},at:ultimo};for(const c of COLS){o[c]=Object.fromEntries(Object.entries(S[c]).filter(([i,d])=>d!==base[c]?.[i]));o.del[c]=Object.keys(base[c]||{}).filter(i=>!S[c][i])}return o};
 const saveLocal=()=>{ultimo=Date.now();const o=cambios();
-  if(enIdb)escrito=idb.set({umed:o}).then(()=>avisado=false,noGuarda);else if(!ls.set('umed',o))noGuarda()};
+  if(enIdb)escrito=idb.set({umed:o}).then(()=>avisado=false,noGuarda);else if(!ls.set('umed',o))noGuarda();nube?.cambio()};
 async function put(c,id,d){
   if(mode==='wait')throw Error('La base todavía está cargando.');
   if(mode==='db'){if(!canEdit)throw Error('Solo quien administra puede cambiar el contenido.');await db.doc(c+'/'+id).set(d)}
@@ -903,7 +912,7 @@ bolsillo(){return `${cab('Consulta','Urgencias, dosis, escalas y valores','bolsi
 mas(){
   const q=Object.values(stats().q||{}),n=q.reduce((a,x)=>a+x.n,0),ok=q.reduce((a,x)=>a+x.ok,0),exs=examenes(),qd=Object.keys(dudas()).filter(i=>S.topics[i]),nt=Object.keys(S.me).filter(k=>k.startsWith('nota-')&&(S.me[k]?.x||S.me[k]?.h?.length)&&S.topics[k.slice(5)]).map(k=>k.slice(5)),nv=nuevas().length,vistos=Object.keys(SUB).reduce((a,k)=>a+avance(k).h,0);
   const Y=PLAN[anio()-1],av=[...new Set(deY(Y[0]))].map(avance),nY=av.reduce((a,v)=>a+v.n,0),hY=av.reduce((a,v)=>a+v.h,0),tot=Object.keys(SUB).reduce((a,k)=>a+avance(k).n,0);
-  return `${cab('Tu estudio','Progreso, exámenes y notas','progreso')}${nv?actual():''}${tarjP(nY?Math.round(hY/nY*100):0,Y[1],nY?`${hY} de ${plural(nY,'tema','temas')}`:'Todavía sin temas',[['biblioteca','Temas',vistos,tot],['practicar','Respuestas',n,'en total'],['progreso','Aciertos',(n?Math.round(ok/n*100):0)+'%','de todas']],'',arte('progreso'))}
+  return `${cab('Tu estudio','Progreso, exámenes y notas','progreso')}${nv?actual():''}${tuCuenta()}${tarjP(nY?Math.round(hY/nY*100):0,Y[1],nY?`${hY} de ${plural(nY,'tema','temas')}`:'Todavía sin temas',[['biblioteca','Temas',vistos,tot],['practicar','Respuestas',n,'en total'],['progreso','Aciertos',(n?Math.round(ok/n*100):0)+'%','de todas']],'',arte('progreso'))}
   <section id="fechas"><h2 class="uni">Mis exámenes</h2>${exs.length?`<div class="lista">${exs.map(x=>`<div class="fila tk"><button class="tt" data-a="examen" data-id="${E(x.id)}"><b>${E(x.name)}</b><small>${x.s?sub(x.s)[0]+', ':''}${fecha(x.date)}, ${x.d>1?'faltan '+x.d+' días':x.d===1?'es mañana':x.d===0?'es hoy':'ya pasó'}</small></button><button data-a="delFecha" data-id="${E(x.id)}" aria-label="Quitar ${E(x.name)}">Quitar</button></div>`).join('')}</div>`:''}<details class="lista"><summary><span>Agregar un examen</span></summary><div class="dentro"><label>Examen<input id="fx-name" placeholder="Examen de residencia"></label><label>Materia<select id="fx-s">${opts('','Elige una materia')}</select></label><label>Fecha<input id="fx-date" type="date"></label><button class="main" data-a="addFecha">Agregar fecha</button></div></details></section>
   ${qd.length?`<h2 class="uni">No lo entiendo todavía</h2><div class="lista">${qd.map(i=>filaT(i,sub(S.topics[i].subject)[0])).join('')}</div>`:''}
   ${nt.length?`<h2 class="uni">Mis notas</h2><div class="lista">${nt.map(i=>fila(`data-a="abreT" data-id="${E(i)}"`,ico(S.topics[i].subject,'s'),E(nomT(i)),E((notaDe(i).x||plural(notaDe(i).h.length,'subrayado','subrayados')).slice(0,70)))).join('')}</div>`:''}
@@ -1541,7 +1550,7 @@ function sinRuta(T){if(T)for(const k in T){const t=T[k];if(t?.ruta&&t.subject===
 const junta=()=>{base={};for(const c of COLS)base[c]={...ofi[c],...impo[c]};sinRuta(base.topics)};
 async function local(){let o=null;
   try{await idb.abre();ofi=await idb.get('oficial')||{};impo=await idb.get('biblioteca')||{};o=await idb.get('umed');enIdb=true;if(ofi.archivo||impo.topics||impo.questions)junta()}catch{enIdb=false}
-  aplica(o||ls.get('umed')||{});bajando=!window.claude&&ofi.archivo!==OFICIAL;mode='local';const ok=enIdb||ls.set('umed-ok',1);$('sync').textContent=ok?'Guardado en este dispositivo':'Vista previa, no guarda';if(!ok)say('Este navegador no permite guardar: tu progreso se pierde al cerrar.');refresca();if(bajando)baja()}
+  aplica(o||ls.get('umed')||{});bajando=!window.claude&&ofi.archivo!==OFICIAL;mode='local';const ok=enIdb||ls.set('umed-ok',1);$('sync').textContent=ok?'Guardado en este dispositivo':'Vista previa, no guarda';if(!ok)say('Este navegador no permite guardar: tu progreso se pierde al cerrar.');refresca();nube?.arranca();marca();if(bajando)baja()}
 async function baja(){bajando=true;falloBib=false;try{const r=await fetch(OFICIAL);if(!r.ok)throw Error(r.status);const n={...await r.json(),archivo:OFICIAL};for(const c of COLS)for(const i in impo[c])if(n[c]?.[i]&&!tocado(impo[c][i]))delete impo[c][i];if(enIdb)await idb.set({oficial:n,biblioteca:impo}).catch(noGuarda);const o=cambios();ofi=n;junta();aplica(o);navigator.storage?.persist?.().catch(()=>{})}catch{falloBib=true}bajando=false;refresca()}
 /* La web y la app instalada comparten datos en Android: al volver, se toma lo ultimo que guardo la otra */
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||mode!=='local'||!enIdb)return;try{const o=await idb.get('umed');if(o?.at>ultimo){impo=await idb.get('biblioteca')||{};junta();aplica(o);refresca()}}catch{/* sin conexion a la base: queda lo que esta en memoria */}});
@@ -1562,6 +1571,97 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 /* HarmonyOS 7: la luz aparece donde apoyas el dedo. No entra al texto de los temas: los subrayados se guardan por posicion */
 addEventListener('pointerdown',e=>{if(quieto.matches)return;const t=e.target.closest?.('.main,.mos button,.cap,.lista>.fila,.lam,.opt,.rec button,.exa,.cual,.glass,nav button');if(!t||t.closest('#texto,.lb'))return;const r=t.getBoundingClientRect(),l=document.createElement('span');l.className='hm-l';l.setAttribute('aria-hidden','true');l.style.setProperty('--hx',(e.clientX-r.left)+'px');l.style.setProperty('--hy',(e.clientY-r.top)+'px');if(getComputedStyle(t).position==='static')t.style.position='relative';t.append(l);l.addEventListener('animationend',()=>l.remove(),{once:true});setTimeout(()=>l.remove(),900)},{passive:true});
 if(!window.claude&&'serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- Cuenta: entrar con Google o con correo y guardar el progreso en la nube (Supabase) ----------
+   Sin sesion todo sigue igual, en el dispositivo. Al entrar, lo del dispositivo se junta con lo de la cuenta: no se pierde nada.
+   Dentro de la app de Android, Google no deja entrar en el visor web: se abre Chrome, se entra ahi y la app recibe la sesion con un codigo de un solo uso. */
+const SB='https://tcjqltwcgptmovvuimcn.supabase.co',SBK='sb_publishable_2GP9IxsAoVHudnwKlqJolA_enhkSvMD',PAG='https://guillinif-debug.github.io/ubuntu-med/';
+const SINC=['umed-apu','umed-lec','umed-min','umed-ult','umed-y','umed-plg'],ENAPP=!!window.UbuntuMedApp;
+const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const azar=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
+const sha=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+const corto=async c=>{const h=await sha(c),L='ACDEFGHJKMNPQRSTUVWXYZ23456789';return[...h.slice(0,4)].map(x=>L[x%L.length]).join('')};
+const ERRC={invalid_credentials:'El correo o la contraseña no coinciden.',email_not_confirmed:'Falta confirmar el correo: abre el mensaje que te mandamos.',user_already_exists:'Ese correo ya tiene cuenta. Entra con tu contraseña o con Google.',weak_password:'La contraseña es muy corta: usa al menos 8 caracteres.',over_email_send_rate_limit:'Se mandaron muchos correos seguidos. Prueba en un rato.',email_address_not_authorized:'Por ahora no se puede mandar correo a esa dirección. Entra con Google.',over_request_rate_limit:'Muchos intentos seguidos. Espera un momento.'};
+const errTxt=j=>ERRC[j?.error_code||j?.code]||(/Invalid login/i.test(j?.msg||j?.error_description||'')?ERRC.invalid_credentials:'')||'No se pudo completar. Revisa la conexión y vuelve a intentarlo.';
+nube={ses:ls.get('umed-sesion'),plan:null,estado:'',at:0,nubeAt:0,t:null,ocupado:false,enlace:null,
+  /* pedidos a Supabase; con sesion lleva el token */
+  async pide_(ruta,o={},conSes=true){const h={apikey:SBK,'Content-Type':'application/json',...o.headers};if(conSes&&this.ses){await this.vigente();if(this.ses)h.Authorization='Bearer '+this.ses.access_token}
+    const r=await fetch(SB+ruta,{...o,headers:h});let j=null;try{j=await r.json()}catch{}if(!r.ok){const e=Error(errTxt(j));e.code=j?.error_code||j?.code||r.status;e.st=r.status;throw e}return j},
+  guarda(j){if(!j?.access_token)return;this.ses={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1e3)+(+j.expires_in||3600),user:{id:j.user?.id,email:j.user?.email}};ls.set('umed-sesion',this.ses)},
+  async vigente(){const s=this.ses;if(!s||s.expires_at-60>Date.now()/1e3)return;
+    try{const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});const j=await r.json();
+      if(r.ok)this.guarda(j);else if(r.status>=400&&r.status<500){this.ses=null;ls.set('umed-sesion',null);this.estado='La sesión venció. Vuelve a entrar.';marca()}}catch{/* sin conexion: se prueba despues */}},
+  async quien(){if(!this.ses?.user?.id){try{const u=await this.pide_('/auth/v1/user');this.ses.user={id:u.id,email:u.email};ls.set('umed-sesion',this.ses)}catch{}}},
+  /* lo que viaja a la cuenta: progreso, notas, lo editado y algunas preferencias */
+  foto(){const u=cambios(),l={};for(const k of SINC){const v=ls.get(k);if(v!=null)l[k]=v}let d={v:1,umed:u,ls:l};if(JSON.stringify(d).length>4e6)d={...d,umed:{...u,files:{}},sinArchivos:true};return d},
+  junta(a,b){/* a y b: {umed,ls}; gana lo mas nuevo, pero no se pierde lo que solo esta de un lado */
+    const ua=a.umed||{},ub=b.umed||{},nueva=(ub.at||0)>(ua.at||0),[v,n]=nueva?[ua,ub]:[ub,ua],o={at:Math.max(ua.at||0,ub.at||0),del:{...(n.del||{})}};
+    for(const c of COLS)o[c]={...(v[c]||{}),...(n[c]||{})};
+    const mv=v.me||{},mn=n.me||{};o.me={...mv,...mn};
+    const sv=mv.stats||{},sn=mn.stats||{};if(mv.stats||mn.stats){o.me.stats={...sv,...sn};for(const k of['q','c']){const x={...(sv[k]||{})};for(const[i,e]of Object.entries(sn[k]||{}))if(!x[i]||(e?.n||0)>=(x[i]?.n||0))x[i]=e;o.me.stats[k]=x}}
+    return{v:1,umed:o,ls:{...(nueva?a.ls:b.ls),...(nueva?b.ls:a.ls)}}},
+  async pone(d){/* aplica lo junto en la pantalla y en el dispositivo */
+    for(const[k,x]of Object.entries(d.ls||{}))ls.set(k,x);aplica(d.umed);ultimo=d.umed.at||Date.now();
+    const o=cambios();o.at=ultimo;if(enIdb)escrito=idb.set({umed:o}).catch(noGuarda);else ls.set('umed',o);refresca()},
+  /* al entrar y al volver a la app: trae lo de la cuenta y lo junta */
+  async trae(){if(!this.ses||mode!=='local'||this.ocupado)return;this.ocupado=true;
+    try{await this.quien();const uid=this.ses.user.id,[r]=await this.pide_('/rest/v1/med_progreso?select=datos,at&user_id=eq.'+uid);
+      const loc=this.foto();loc.umed.at=ultimo;
+      if(!r){await this.sube(loc)}
+      else{this.nubeAt=+r.at||0;if(this.nubeAt!==ultimo){const j=this.junta(loc,r.datos||{});if((j.umed.at||0)>ultimo||JSON.stringify(j.umed.me)!==JSON.stringify(loc.umed.me))await this.pone(j);if(this.nubeAt<ultimo||JSON.stringify(j)!==JSON.stringify(r.datos))await this.sube(this.foto())}}
+      this.at=Date.now();this.estado='';
+      if(!this.plan)this.pide_('/rest/v1/med_cuentas?select=plan,acceso_hasta,anios&user_id=eq.'+uid).then(x=>{this.plan=x[0]||{plan:'gratis'};marca()}).catch(()=>{})}
+    catch(e){this.estado=e.st===401?'La sesión venció. Vuelve a entrar.':'No se pudo sincronizar. Lo tuyo sigue en este dispositivo.';if(e.st===401){this.ses=null;ls.set('umed-sesion',null)}}
+    finally{this.ocupado=false;marca()}},
+  async sube(d){const uid=this.ses.user.id;d.umed.at=d.umed.at||ultimo||Date.now();
+    await this.pide_('/rest/v1/med_progreso?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:uid,datos:d,at:d.umed.at,actualizado:new Date().toISOString()})});this.nubeAt=d.umed.at;this.at=Date.now()},
+  /* cada cambio local se sube unos segundos despues */
+  cambio(){if(!this.ses)return;clearTimeout(this.t);this.t=setTimeout(async()=>{if(this.ocupado||mode!=='local')return this.cambio();this.ocupado=true;
+    try{const[r]=await this.pide_('/rest/v1/med_progreso?select=at&user_id=eq.'+this.ses.user.id);this.ocupado=false;if(r&&+r.at>this.nubeAt)return this.trae();this.ocupado=true;const d=this.foto();d.umed.at=ultimo;await this.sube(d);this.estado=''}
+    catch(e){this.estado='Sin conexión: se guarda en tu cuenta cuando vuelva.'}finally{this.ocupado=false;marca()}},4e3)},
+  /* Google en la web: vuelve con ?code= (PKCE) */
+  async google(){if(ENAPP)return this.googleApp();const v=azar(48);ls.set('umed-pkce',v);const c=b64u(await sha(v));
+    location.href=SB+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(PAG)+'&code_challenge='+c+'&code_challenge_method=s256'},
+  /* Google dentro de la app: se entra en Chrome y la app lo recibe con un codigo */
+  async googleApp(){const c=azar(32);this.enlace={c,k:await corto(c),hasta:Date.now()+6e5};ls.set('umed-enlace',this.enlace);render();
+    location.href=SB+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(PAG+'?enlace='+c);this.espera()},
+  espera(){clearTimeout(this.pe);const e=this.enlace;if(!e)return;if(Date.now()>e.hasta){this.enlace=null;ls.set('umed-enlace',null);this.estado='Pasó el tiempo para entrar con Google. Vuelve a intentarlo.';return marca()}
+    this.pe=setTimeout(async()=>{try{const j=await this.pide_('/functions/v1/med-enlace',{method:'POST',body:JSON.stringify({accion:'canjear',codigo:e.c})},false);
+      if(j?.token_hash){const s=await this.pide_('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'magiclink',token_hash:j.token_hash})},false);this.enlace=null;ls.set('umed-enlace',null);this.guarda(s);await this.entro();return}}catch{}this.espera()},document.hidden?8e3:2500)},
+  async entro(){say('Entraste. Tu progreso se guarda en tu cuenta.');marca();await this.trae()},
+  async correo(crear){const m=$('cu-m')?.value.trim(),p=$('cu-p')?.value||'';if(!/\S+@\S+\.\S+/.test(m))throw Error('Escribe tu correo.');if(p.length<8)throw Error('La contraseña necesita al menos 8 caracteres.');
+    if(crear){const j=await this.pide_('/auth/v1/signup?redirect_to='+encodeURIComponent(PAG),{method:'POST',body:JSON.stringify({email:m,password:p})},false);
+      if(j?.access_token){this.guarda(j);return this.entro()}if(j?.identities&&!j.identities.length)throw Error(ERRC.user_already_exists);this.estado='Te mandamos un correo a '+m+'. Confírmalo y después entra con tu contraseña.';return marca()}
+    const j=await this.pide_('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:m,password:p})},false);this.guarda(j);await this.entro()},
+  async olvide(){const m=$('cu-m')?.value.trim();if(!/\S+@\S+\.\S+/.test(m))throw Error('Escribe tu correo arriba y vuelve a tocar.');
+    await this.pide_('/auth/v1/recover?redirect_to='+encodeURIComponent(PAG+'?clave=1'),{method:'POST',body:JSON.stringify({email:m})},false);this.estado='Si ese correo tiene cuenta, te llega un mensaje para cambiar la contraseña.';marca()},
+  async clave(){const p=$('cu-n')?.value||'';if(p.length<8)throw Error('La contraseña necesita al menos 8 caracteres.');await this.pide_('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:p})});this.cambiaClave=false;say('Contraseña cambiada.');marca()},
+  async sale(){clearTimeout(this.t);const s=this.ses;this.ses=null;this.plan=null;ls.set('umed-sesion',null);this.estado='Cerraste sesión. Tu progreso sigue en este dispositivo.';marca();
+    if(s)fetch(SB+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+s.access_token}}).catch(()=>{})},
+  /* vuelta de Google, del correo o del pedido de la app, guardada antes de que cargue la pagina */
+  async vuelta(o){if(!o)return;
+    if(o.error){this.estado=o.error_code==='otp_expired'?'El enlace del correo ya venció. Pide otro.':'No se pudo entrar: '+(o.error_description||o.error);return marca()}
+    if(o.enlace&&o.access_token){this.guarda(o);this.vincula={c:o.enlace,k:await corto(o.enlace)};await this.quien();go('mas');return}
+    if(o.access_token){this.guarda(o);await this.quien();if(o.type==='recovery'||o.clave)this.cambiaClave=true;go('mas');return this.entro()}
+    if(o.code){const v=ls.get('umed-pkce');ls.set('umed-pkce',null);if(!v){this.estado='Se confirmó. Ahora entra con tu correo o con Google.';go('mas');return marca()}
+      try{this.guarda(await this.pide_('/auth/v1/token?grant_type=pkce',{method:'POST',body:JSON.stringify({auth_code:o.code,code_verifier:v})},false));go('mas');await this.entro()}catch(e){this.estado=e.message;go('mas');marca()}}},
+  async vinculaSi(){const v=this.vincula;if(!v)return;await this.pide_('/functions/v1/med-enlace',{method:'POST',body:JSON.stringify({accion:'guardar',codigo:v.c})});this.vincula={...v,listo:true};marca()},
+  arranca(){if(this.enlace)this.espera();if(this.ses)this.trae()}};
+{const e=ls.get('umed-enlace');if(e&&e.hasta>Date.now())nube.enlace=e}
+nube.vuelta(window.__umedVuelta).catch(()=>{});
+{const s=ls.set;ls.set=(k,v)=>{const r=s.call(ls,k,v);if(SINC.includes(k))nube.cambio();return r}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(nube.enlace)nube.espera();if(nube.ses&&Date.now()-nube.at>2e4)setTimeout(()=>nube.trae(),700)}});
+/* lo que dice arriba y la tarjeta de Yo */
+function marca(){if(!nube)return;const y=$('sync');if(y&&mode==='local')y.textContent=nube.ses?(nube.estado&&nube.estado.startsWith('Sin')?'Sin conexión, guardado aquí':'Guardado en tu cuenta'):y.textContent.replace('Guardado en tu cuenta','Guardado en este dispositivo');
+  const c=$('cuenta');if(c)c.outerHTML=tuCuenta()}
+const planTxt=p=>!p||p.plan==='gratis'?'Gratis':'Plan anual'+(p.acceso_hasta?' hasta el '+fecha(p.acceso_hasta):'');
+function tuCuenta(){const n=nube;if(!n)return '';const msg=n.estado?`<p class="small soft" role="status" style="margin:10px 0 0">${E(n.estado)}</p>`:'';
+  if(n.vincula)return `<section id="cuenta"><h2 class="uni">Tu cuenta</h2><div class="glass">${n.vincula.listo?`<h3>Listo</h3><p>Vuelve a la app Ubuntu Med: ya entra sola con tu cuenta.</p><p class="small soft">Puedes cerrar esta pestaña.</p>`:`<h3>Entrar en la app Ubuntu Med</h3><p>Vas a entrar en la app de tu teléfono como <b>${E(n.ses?.user?.email||'tu cuenta de Google')}</b>.</p><p>Fíjate que la app muestre este código: <b style="font-size:1.35em;letter-spacing:.12em">${E(n.vincula.k)}</b></p><p class="small soft">Si no lo pediste tú desde la app, no sigas.</p><div class="row"><button class="main" data-a="cuVincula">Sí, entrar en la app</button><button data-a="cuNoVincula">No</button></div>`}${msg}</div></section>`;
+  if(n.ses)return `<section id="cuenta"><h2 class="uni">Tu cuenta</h2><div class="glass"><p style="margin:0"><b>${E(n.ses.user?.email||'Con tu cuenta')}</b></p><p class="small soft" style="margin:4px 0 0">${planTxt(n.plan)}. ${n.ocupado?'Sincronizando…':n.at?'Tu progreso está guardado en tu cuenta.':'Tu progreso se guarda en tu cuenta.'}</p>${n.cambiaClave?`<label>Nueva contraseña<input id="cu-n" type="password" autocomplete="new-password" minlength="8"></label><button class="main" data-a="cuClave">Guardar contraseña</button>`:''}<div class="row" style="margin-top:12px"><button data-a="cuSinc">Sincronizar ahora</button><button data-a="cuSale">Cerrar sesión</button></div>${msg}</div></section>`;
+  if(n.enlace)return `<section id="cuenta"><h2 class="uni">Tu cuenta</h2><div class="glass"><h3>Sigue en Chrome</h3><p>Entra con Google en Chrome y confirma. Chrome te va a mostrar este código: <b style="font-size:1.35em;letter-spacing:.12em">${E(n.enlace.k)}</b></p><p class="small soft">Cuando veas «Listo», vuelve acá: la app entra sola.</p><div class="row"><button data-a="cuGoogle">Abrir Chrome de nuevo</button><button data-a="cuCancela">Cancelar</button></div>${msg}</div></section>`;
+  return `<section id="cuenta"><h2 class="uni">Tu cuenta</h2><div class="glass"><p style="margin:0 0 12px">Entra para guardar tu progreso en tu cuenta y verlo igual en el celular y en la compu. Sin cuenta, todo sigue funcionando en este dispositivo.</p><button class="main" data-a="cuGoogle" style="width:100%">Continuar con Google</button>
+    <details class="lista" style="margin-top:12px"><summary><span>Entrar con correo</span></summary><div class="dentro"><label>Correo<input id="cu-m" type="email" autocomplete="email" inputmode="email"></label><label>Contraseña<input id="cu-p" type="password" autocomplete="current-password" minlength="8"></label><div class="row"><button class="main" data-a="cuEntra">Entrar</button><button data-a="cuCrea">Crear cuenta</button></div><button data-a="cuOlvide" style="margin-top:8px">Olvidé mi contraseña</button></div></details>${msg}</div></section>`}
+Object.assign(A,{cuGoogle:()=>nube.google(),cuEntra:()=>nube.correo(false),cuCrea:()=>nube.correo(true),cuOlvide:()=>nube.olvide(),cuClave:()=>nube.clave(),cuSale:()=>nube.sale(),cuSinc:()=>nube.trae(),
+  cuCancela:()=>{clearTimeout(nube.pe);nube.enlace=null;ls.set('umed-enlace',null);marca()},cuVincula:()=>nube.vinculaSi(),cuNoVincula:()=>{nube.vincula=null;marca()}});
 }
 
 /* Dentro de la app de Android: si ya hay una página publicada más nueva que esta, la app la baja sola al abrir y esta pantalla se recarga para mostrarla.
