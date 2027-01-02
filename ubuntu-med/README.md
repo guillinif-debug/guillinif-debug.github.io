@@ -104,3 +104,7 @@ La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`
 - `--papel` de noche pasó a casi negro en las cuatro hojas (sepia #14120f, blanca #101219, verde #0e130f, vidrio #0d1113).
 - Las tarjetas de lectura llevan arriba un degradé suave del color de la materia (`--k` al 11%), salvo la hoja vidrio, que ya tiene el suyo. Sin desenfoque, para no trabar el celular.
 - La próxima página es la 23.
+
+### Página 23: cambio de pantalla sin corte
+- `pasa(f)`: antes de dibujar la pantalla nueva copia `main` en una capa fija (`body>.pasa`), dibuja la nueva y desvanece la copia en 230 ms mientras entra la nueva. Se usa en `go()`, al volver al índice (`rutaV`) y al entrar a un capítulo (`cambiaCap`).
+- La próxima página es la 24.

@@ -3,7 +3,7 @@
 <title>Ubuntu Med</title>
 <meta name="description" content="App de estudio de medicina en español: cada materia ordenada por temas, con apuntes, preguntas, tarjetas y láminas juntos. Plan por fecha de examen, simulacros, escalas y calculadoras. Funciona sin internet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="22">
+<meta name="pagina" content="23">
 <meta name="theme-color" content="#a30f22">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ubuntu Med">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1340,7 +1340,7 @@ favR(d,b){A.favS({},document.querySelector('#texto .ab .fav'));const v=favS(arg.
 async compR(){const s=document.querySelector('#texto .ab'),t=[...s.querySelectorAll('.tit,p,li,tr')].filter(x=>!x.closest('.qa')||x.matches('.qq')).filter(x=>!(x.matches('p')&&x.closest('li'))).map(x=>x.matches('tr')?[...x.cells].map(z=>z.textContent.trim()).filter(Boolean).join(': '):x.matches('li')?'• '+x.textContent.trim():x.textContent.trim()).filter(Boolean).join('\n')+'\n\nUbuntu Med: https://guillinif-debug.github.io/ubuntu-med/';if(navigator.share)try{return await navigator.share({title:arg.sc,text:t})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);say('Copiado. Pégalo en el chat que quieras.')}catch{say('Este dispositivo no permite compartir desde aquí.')}},
 mas3(d,b){const id=arg.id,q=!!dudas()[id],f=(a,i,h,t)=>`<button data-a="${a}" class="h-${h}">${svgT([i,h])}<span>${t}</span></button>`;abreHoja(`<div class="row sp"><h2 style="margin:0">Opciones</h2><button data-a="cierra">Cerrar</button></div><div class="m3">${f('m3r','lista','r',enCap()?'Índice del tema':'Ver la ruta del tema')}${enCap()?f('compR','comp','v','Compartir este subtema'):''}${HAB?f('m3v','voz','a',voz.on?'Parar la lectura':enCap()?'Escuchar este subtema':'Escuchar esta cápsula'):''}${f('m3d','duda','n',q?'Ya lo entiendo':'No lo entiendo')}${f('aa','hoja','l','Tamaño, letra y hoja')}${f('m3b','lupa','c','Buscar en todo')}${f('tema','estre','m','Cambiar entre claro y oscuro')}</div>`,b)},m3r(){trasHoja(()=>setTimeout(()=>A.rutaV(),200))},m3v(){trasHoja(()=>A.escucha())},m3d(){trasHoja(()=>dudas()[arg.id]?A.dudaSi({id:arg.id}):A.duda({id:arg.id}))},m3b(){trasHoja(()=>A.go({v:'biblioteca',foco:1}))},
 facR(d,b){const t=b.parentNode.nextElementSibling,k='c'+d.i,v=!t.classList.contains(k);t.classList.remove('c0','c1');t.classList.toggle('cer',!v);if(v)t.classList.add(k);for(const x of b.parentNode.children)x.setAttribute('aria-expanded',v&&x===b)},
-verR(d,b){const q=b.closest('.qa'),v=q.classList.toggle('ve');b.setAttribute('aria-expanded',v)},capR(d){const i=+d.i,T=secsT();if(d.ok)leidaR();if(i<0)return A.rutaV();abreCap(claveS(T[i].querySelector('.tit')))},rutaV(){if(voz.on)paraVoz();if(history.state?.n&&arg.rn===history.state.n-1)return history.back();const{sc,rn,...a}=arg;arg=a;render();scrollTo(0,0);entrada()},
+verR(d,b){const q=b.closest('.qa'),v=q.classList.toggle('ve');b.setAttribute('aria-expanded',v)},capR(d){const i=+d.i,T=secsT();if(d.ok)leidaR();if(i<0)return A.rutaV();abreCap(claveS(T[i].querySelector('.tit')))},rutaV(){if(voz.on)paraVoz();if(history.state?.n&&arg.rn===history.state.n-1)return history.back();const{sc,rn,...a}=arg;arg=a;pasa(()=>{render();scrollTo(0,0)});entrada()},
 secc(d,b){if(enRuta()){if(!b.closest('.sec').classList.contains('ab'))abreSec(b);return}const s=b.closest('.sec');if(getSelection().toString())return;s._fin?.();const si=!s.classList.contains('ab');if(!vivo()){abreSec(b,si);if(!si&&s.getBoundingClientRect().top<120)scrollTo(0,scrollY+s.getBoundingClientRect().top-140);return}
   const h0=s.getBoundingClientRect().height,D=e=>!e.matches('.tit,.st,.sx,.sp1,.sb,.num');
   if(si){abreSec(b,true);alto(s,h0,s.getBoundingClientRect().height);for(const e of s.children)if(D(e))anima(e,[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:300,delay:50,fill:'backwards'})}
@@ -1429,8 +1429,12 @@ const anima=(el,k,o)=>{const a=el.animate(k,{duration:TD,easing:CU,...o});corre.
 const paraAnim=()=>{for(const a of[...corre])a.cancel();corre.clear()};
 const topeV=()=>Math.max(document.querySelector('header')?.getBoundingClientRect().bottom||0,48)+16;
 function alto(el,h0,h1,fin){if(el._fin)el._fin();el.style.boxSizing='border-box';el.style.overflow='hidden';let ya=0;const f=()=>{if(ya++)return;el.style.boxSizing='';el.style.overflow='';el._fin=null;fin?.()},a=anima(el,[{height:h0+'px'},{height:h1+'px'}]);el._fin=()=>{a.cancel();f()};a.addEventListener('finish',f);return a}
+/* Pagina 23: al cambiar de pantalla la vieja se desvanece encima mientras entra la nueva, asi no hay corte ni salto de scroll */
+function pasa(f){if(!vivo())return f();document.querySelectorAll('body>.pasa').forEach(e=>e.remove());const M=$('main'),r=M.getBoundingClientRect(),o=M.cloneNode(true),w=document.createElement('div');o.removeAttribute('id');o.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));o.setAttribute('aria-hidden','true');o.inert=true;
+  w.className='pasa';w.style.cssText=`position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:1`;o.style.cssText=`position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0`;w.append(o);document.body.append(w);
+  let x;try{x=f()}finally{const a=w.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.97)'}],{duration:230,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}),z=()=>w.remove();a.addEventListener('finish',z);setTimeout(z,700)}return x}
 function entrada(){if(!vivo())return;const M=$('main');for(const e of[M.querySelector('.cab2'),M.querySelector('.leer')])if(e)anima(e,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:360})}
-function cambiaCap(ant,k){const vieja=()=>{pintaR();med=null;scrollTo(0,0);if(enCap()){const s=document.querySelector('#texto .ab');if(s&&!s.matches('.prim'))scrollTo(0,Math.max(0,s.getBoundingClientRect().top+scrollY-84))}};
+function cambiaCap(ant,k){const vieja=()=>pasa(()=>{pintaR();med=null;scrollTo(0,0);if(enCap()){const s=document.querySelector('#texto .ab');if(s&&!s.matches('.prim'))scrollTo(0,Math.max(0,s.getBoundingClientRect().top+scrollY-84))}});
   const T=enCap()?secsT():[],K=T.map(s=>claveS(s.querySelector('.tit'))),G=capis(T),g=x=>G.findIndex(z=>z.i.includes(K.indexOf(x))),nu=T[K.indexOf(k)];
   if(!vivo()||!ant||!nu||g(ant)<0||g(ant)!==g(k)||!nu.classList.contains('vis')){vieja();entrada();return}
   const c=$('texto'),D=c.closest('.doc'),r=e=>e.getBoundingClientRect(),V=T.filter(s=>s.classList.contains('vis')),oD=r(D),oC=r(c),oS=new Map(V.map(s=>[s,r(s)])),y0=r(nu.querySelector('.tit')).top;
@@ -1473,7 +1477,7 @@ let tope=0;const pintaPasos=()=>{const n=history.state?.n||0;const d=adentro();$
 function go(v,a,t,h){if(h!=='pop'&&!sale())return false;recuerda();if(voz.on)paraVoz();const ant=view,K=Object.keys(NAV);
   try{const e=history.state,n=e?.n||0;if(h!=='pop'&&h!=='cambia'&&!e?.hoja){history.replaceState(hito(n),'');h='mas'}
     view=VIS[v]?v:'inicio';arg=a||{};if(h==='mas')history.pushState({v:view,a:arg,y:0,n:tope=n+1},'','#'+view);else if(h!=='pop')history.replaceState({v:view,a:arg,y:0,n},'','#'+view)}catch{view=VIS[v]?v:'inicio';arg=a||{}}
-  cardState=null;render();pintaPasos();scrollTo(0,0);
+  cardState=null;pasa(()=>{render();pintaPasos();scrollTo(0,0)});
   const i=K.indexOf(TAB(ant)),j=K.indexOf(TAB(view));entra(t||(toque?'abre':'lado'),Math.sign(j-i));return true}
 /* Las hojas que suben desde abajo se cierran con el boton Atras del telefono */
 let alCerrar=null;const pasoHoja=()=>{try{const n=history.state?.n||0;history.replaceState(hito(n),'');history.pushState({...hito(n+1),hoja:1},'');tope=n}catch{}};
