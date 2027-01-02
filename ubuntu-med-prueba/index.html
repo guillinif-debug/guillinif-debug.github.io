@@ -1421,7 +1421,7 @@ const sube=()=>view==='lamina'?A.deLamina():view==='biblioteca'?go('biblioteca',
 const quieto=matchMedia('(prefers-reduced-motion:reduce)'),MU=CSS.supports('transition-timing-function','linear(0,1)')?'linear(0,.19 7%,.62 16%,.94 25%,1.1 34%,1.13 41%,1.08 51%,1.01 62%,.985 72%,.995 85%,1)':'cubic-bezier(.3,1.5,.5,1)',SU='cubic-bezier(.2,.8,.2,1)';
 const mueve=(el,k,o)=>{if(!quieto.matches&&el?.animate)return el.animate(k,o)};
 /* Pagina 21: movimiento al estilo HarmonyOS 7. Curva de friccion cubic-bezier(.2,0,.1,1) y unos 340 ms; se animan transform, opacidad y la altura de una sola tarjeta. El titulo tocado queda quieto, o sube bajo la barra si estaba fuera de vista */
-const CU='cubic-bezier(.2,0,.1,1)',TD=340,vivo=()=>!quieto.matches&&!!document.body.animate,corre=new Set;
+const CU='cubic-bezier(.2,0,.1,1)',TD=3000,vivo=()=>!quieto.matches&&!!document.body.animate,corre=new Set;
 const anima=(el,k,o)=>{const a=el.animate(k,{duration:TD,easing:CU,...o});corre.add(a);const q=()=>corre.delete(a);a.addEventListener('finish',q);a.addEventListener('cancel',q);return a};
 const paraAnim=()=>{for(const a of[...corre])a.cancel();corre.clear()};
 const topeV=()=>Math.max(document.querySelector('header')?.getBoundingClientRect().bottom||0,48)+16;
