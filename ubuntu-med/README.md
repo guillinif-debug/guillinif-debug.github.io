@@ -129,3 +129,12 @@ La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`
 ### Página 27: Ginecología sin capítulos también con datos guardados
 - En el celular de Fabián los temas de Ginecología seguían por capítulos: sus datos guardados traen copias de esos temas con `ruta`, y pisaban la biblioteca. Ahora `sinRuta()` corre también en `aplica()`, después de juntar la biblioteca con lo guardado.
 - La próxima página es la 28.
+
+### Página 28: cuenta con Google o con correo
+- En Yo, «Tu cuenta»: entrar con Google o con correo y contraseña. Sin sesión todo sigue en el dispositivo, como antes.
+- Usa el Supabase de Ubuntu Fit (misma cuenta para las dos apps). Tablas `med_progreso` (un JSON por persona: `cambios()` + algunas claves `umed-*`), `med_cuentas` (plan `gratis`/`anual`, `acceso_hasta`, `anios`; hoy nadie tiene fila y no se bloquea nada) y `med_enlaces`.
+- Sin supabase-js: `nube` hace los pedidos con `fetch` (Auth y REST), dentro de `index.html`, para que la app de Android lo tenga sin internet y sin APK nuevo.
+- Al entrar, lo del dispositivo se junta con lo de la cuenta: gana lo más nuevo, pero lo que está de un solo lado se conserva; las estadísticas se juntan pregunta por pregunta. Cada cambio se sube a los 4 segundos; al volver a la app se trae lo de la cuenta.
+- Google en la web: PKCE (vuelve con `?code=`). En la app de Android, Google no deja entrar en el visor web: la app abre Chrome con `?enlace=CÓDIGO`, ahí se entra con Google y se confirma con un código de 4 letras que muestran las dos; la función `med-enlace` guarda el hash del código y la app lo canjea por un enlace mágico de un solo uso (10 minutos).
+- El script del principio (`__umedVuelta`) guarda lo que trae la dirección al volver de Google o del correo y la limpia antes de que la página la lea.
+- La próxima página es la 29.

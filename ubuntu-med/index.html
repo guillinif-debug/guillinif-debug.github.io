@@ -3,7 +3,7 @@
 <title>Ubuntu Med</title>
 <meta name="description" content="App de estudio de medicina en español: cada materia ordenada por temas, con apuntes, preguntas, tarjetas y láminas juntos. Plan por fecha de examen, simulacros, escalas y calculadoras. Funciona sin internet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="27">
+<meta name="pagina" content="28">
 <meta name="theme-color" content="#a30f22">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ubuntu Med">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -917,7 +917,7 @@ mas(){
   ${qd.length?`<h2 class="uni">No lo entiendo todavía</h2><div class="lista">${qd.map(i=>filaT(i,sub(S.topics[i].subject)[0])).join('')}</div>`:''}
   ${nt.length?`<h2 class="uni">Mis notas</h2><div class="lista">${nt.map(i=>fila(`data-a="abreT" data-id="${E(i)}"`,ico(S.topics[i].subject,'s'),E(nomT(i)),E((notaDe(i).x||plural(notaDe(i).h.length,'subrayado','subrayados')).slice(0,70)))).join('')}</div>`:''}
   <h2 class="uni">Progreso y contenido</h2><div class="lista">${fPr('data-a="go" data-v="progreso"','progreso','Progreso detallado','Dominio por materia, simulacros y errores','#8e1f3f')}${fPr('data-a="go" data-v="cargar"','cargar','Cargar contenido','Archivos, preguntas y copia de seguridad','#0b4f8a')}</div>
-  ${nv?'':actual()}${instala()}<p class="small soft">${E($('sync').textContent)}</p>`},
+  ${nv?'':actual()}${instala()}<p class="small soft" id="sync2">${E($('sync').textContent)}</p>`},
 
 biblioteca(){
   if(arg.edit)return editor(arg.edit,arg.id);
@@ -1651,8 +1651,8 @@ nube.vuelta(window.__umedVuelta).catch(()=>{});
 {const s=ls.set;ls.set=(k,v)=>{const r=s.call(ls,k,v);if(SINC.includes(k))nube.cambio();return r}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(nube.enlace)nube.espera();if(nube.ses&&Date.now()-nube.at>2e4)setTimeout(()=>nube.trae(),700)}});
 /* lo que dice arriba y la tarjeta de Yo */
-function marca(){if(!nube)return;const y=$('sync');if(y&&mode==='local')y.textContent=nube.ses?(nube.estado&&nube.estado.startsWith('Sin')?'Sin conexión, guardado aquí':'Guardado en tu cuenta'):y.textContent.replace('Guardado en tu cuenta','Guardado en este dispositivo');
-  const c=$('cuenta');if(c)c.outerHTML=tuCuenta()}
+function marca(){if(!nube)return;const y=$('sync');if(y&&mode==='local')y.textContent=nube.ses?(nube.estado&&nube.estado.startsWith('Sin')?'Sin conexión, guardado aquí':'Guardado en tu cuenta'):y.textContent.replace(/Guardado en tu cuenta|Sin conexión, guardado aquí/,'Guardado en este dispositivo');
+  const y2=$('sync2');if(y2&&y)y2.textContent=y.textContent;const c=$('cuenta');if(c)c.outerHTML=tuCuenta()}
 const planTxt=p=>!p||p.plan==='gratis'?'Gratis':'Plan anual'+(p.acceso_hasta?' hasta el '+fecha(p.acceso_hasta):'');
 function tuCuenta(){const n=nube;if(!n)return '';const msg=n.estado?`<p class="small soft" role="status" style="margin:10px 0 0">${E(n.estado)}</p>`:'';
   if(n.vincula)return `<section id="cuenta"><h2 class="uni">Tu cuenta</h2><div class="glass">${n.vincula.listo?`<h3>Listo</h3><p>Vuelve a la app Ubuntu Med: ya entra sola con tu cuenta.</p><p class="small soft">Puedes cerrar esta pestaña.</p>`:`<h3>Entrar en la app Ubuntu Med</h3><p>Vas a entrar en la app de tu teléfono como <b>${E(n.ses?.user?.email||'tu cuenta de Google')}</b>.</p><p>Fíjate que la app muestre este código: <b style="font-size:1.35em;letter-spacing:.12em">${E(n.vincula.k)}</b></p><p class="small soft">Si no lo pediste tú desde la app, no sigas.</p><div class="row"><button class="main" data-a="cuVincula">Sí, entrar en la app</button><button data-a="cuNoVincula">No</button></div>`}${msg}</div></section>`;
