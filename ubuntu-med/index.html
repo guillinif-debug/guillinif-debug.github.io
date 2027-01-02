@@ -3,7 +3,7 @@
 <title>Ubuntu Med</title>
 <meta name="description" content="App de estudio de medicina en español: cada materia ordenada por temas, con apuntes, preguntas, tarjetas y láminas juntos. Plan por fecha de examen, simulacros, escalas y calculadoras. Funciona sin internet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="19">
+<meta name="pagina" content="20">
 <meta name="theme-color" content="#a30f22">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ubuntu Med">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -371,6 +371,20 @@ body.int{font-family:var(--u);-webkit-font-smoothing:antialiased}.int :is(h1,h2,
 .int .txt .sec,.int .doc.sola .ruta .sec.ta.ab,.doc.con2 #texto{padding-inline:clamp(14px,4.2vw,36px)}
 @media(max-width:480px){.int .txt .sec{margin-inline:-4px;border-radius:22px}}
 @media(orientation:landscape) and (max-height:560px){.int .txt{max-width:min(100%,54em)}.int .fig .foto img{max-height:70vh}}
+/* Pagina 20: entrada del tema por capitulos. Lo esencial, Seguir y Capitulos con el mismo ancho, sin aire de mas abajo; en pantalla ancha los capitulos van en una columna a la derecha */
+.int .doc.con2:not(.una) .leer>#texto,.int .doc.con2:not(.una) .leer>.rnav{width:100%;max-width:min(100%,880px);margin-inline:auto}
+.int .doc.con2:not(.una) #texto{padding-bottom:20px}
+.int .doc.con2:not(.una) .ruta .sec.vis{padding-bottom:0!important}
+.doc.con2:not(.una) .ruta .vis>ul:last-of-type{margin-bottom:0!important}
+.doc.con2:not(.una) .ruta .vis li:last-child{margin-bottom:0}
+@media(min-width:1340px){
+.int .doc.con2:not(.una){max-width:min(100%,1260px)}
+.doc.con2:not(.una) .leer{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);column-gap:28px;grid-auto-flow:row dense;align-items:start}
+.doc.con2:not(.una) .leer>*{grid-column:1/-1}
+.int .doc.con2:not(.una) .leer>#texto{grid-column:1;max-width:none;margin:0}
+.int .doc.con2:not(.una) .leer>.rnav{grid-column:2;max-width:none;margin:0!important;position:sticky;top:96px}
+.doc.con2:not(.una) .leer>.rnav .indt{margin-top:22px!important}
+body.int:not(.ext):has(main>.doc.con2:not(.una)) header{max-width:1328px}}
 </style>
 <script>/* Visores web anteriores a Chrome 123: no conocen color-mix() o lo pintan mal en las sombras. Cada mezcla se calcula aca y queda como variable junto al color de su materia */
 if(!CSS.supports('color','light-dark(red,red)'))(()=>{

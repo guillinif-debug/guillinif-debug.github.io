@@ -87,3 +87,8 @@ La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`
 - Cada uno tiene hasta 30 preguntas. Hasta 5 son para escribir: salen de las tarjetas de esos mismos simuladores, con el dorso como respuesta modelo. `preg(id)` devuelve una u otra.
 - Lo escrito se guarda en `run.ans` y lo corrige la propia persona al terminar (`run.nota`: 1, 0,5 o 0). Lo que no se corrigió no cuenta en el puntaje.
 - El resultado se muestra por tema si todo es de una materia, y por materia si es mezclado.
+
+### Página 20: entrada del tema por capítulos
+- «Lo esencial», el botón Seguir/Empezar y Capítulos tienen el mismo ancho (hasta 880px) y la tarjeta no deja aire de más abajo.
+- Desde 1340px de ancho, Capítulos va en una columna a la derecha (320 a 380px, fija al bajar) y el texto sigue a la izquierda. En celular y tablet queda todo en una columna.
+- Recordá subir `ubuntu-med-android/pagina.json` junto con `<meta name="pagina">`. La próxima página es la 21.
