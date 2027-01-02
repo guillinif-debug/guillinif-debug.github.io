@@ -1431,14 +1431,18 @@ function cambiaCap(ant,k){const vieja=()=>{pintaR();med=null;scrollTo(0,0);if(en
   const T=enCap()?secsT():[],K=T.map(s=>claveS(s.querySelector('.tit'))),G=capis(T),g=x=>G.findIndex(z=>z.i.includes(K.indexOf(x))),nu=T[K.indexOf(k)];
   if(!vivo()||!ant||!nu||g(ant)<0||g(ant)!==g(k)||!nu.classList.contains('vis')){vieja();entrada();return}
   const c=$('texto'),D=c.closest('.doc'),r=e=>e.getBoundingClientRect(),V=T.filter(s=>s.classList.contains('vis')),oD=r(D),oC=r(c),oS=new Map(V.map(s=>[s,r(s)])),y0=r(nu.querySelector('.tit')).top;
-  paraAnim();pintaR();med=null;
+  document.querySelectorAll('.fantasma').forEach(e=>e.remove());const so=V.find(s=>s.classList.contains('ab')&&s!==nu),Q=e=>!e.matches('.tit,.st,.sx,.sp1,.sb,.num,.fav'),hn0=oS.get(nu).height;let gh=null;
+  if(so){const C=[...so.children].filter(Q);if(C.length){gh=document.createElement('div');gh.className='fantasma';gh.setAttribute('aria-hidden','true');gh.style.cssText=`position:absolute;left:0;right:0;top:${C[0].getBoundingClientRect().top-oS.get(so).top-parseFloat(getComputedStyle(C[0]).marginTop)}px;pointer-events:none`;gh.append(...C.map(e=>e.cloneNode(true)))}}
+  paraAnim();pintaR();med=null;if(gh)so.append(gh);
   const h=topeV(),t=y0>=h&&y0<=innerHeight*.45?y0:nu.matches('.prim')?null:h;
   if(t==null)scrollTo(0,0);else scrollTo(0,Math.max(0,scrollY+r(nu.querySelector('.tit')).top-t));
   const nD=r(D),nC=r(c),nS=new Map(V.map(s=>[s,r(s)])),lim=innerHeight*.6,dD=Math.max(-lim,Math.min(lim,oD.top-nD.top)),dC=(oC.top-nC.top)-(oD.top-nD.top);
   if(Math.abs(dD)>1)anima(D,[{transform:`translateY(${dD}px)`},{transform:'none'}]);
   c.style.boxSizing='border-box';c.style.overflow='hidden';const a=anima(c,[{transform:`translateY(${dC}px)`,height:oC.height+'px'},{transform:'none',height:nC.height+'px'}]),f=()=>{c.style.boxSizing='';c.style.overflow=''};a.addEventListener('finish',f);a.addEventListener('cancel',f);
   for(const s of V){const o=oS.get(s),n=nS.get(s),d=(o.top-n.top)-(oC.top-nC.top);if(Math.abs(d)>1)anima(s,[{transform:`translateY(${d}px)`},{transform:'none'}])}
-  for(const e of nu.children)if(!e.matches('.tit,.st,.sx,.sp1,.sb,.num,.fav'))anima(e,[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:300,delay:70,fill:'backwards'})}
+  const x=Math.max(0,nS.get(nu).height-hn0);if(x)anima(nu,[{clipPath:`inset(-24px -24px ${x}px -24px)`},{clipPath:'inset(-24px -24px 0px -24px)'}]);
+  if(gh){const g=anima(gh,[{clipPath:'inset(0 0 0 0)',opacity:1},{clipPath:'inset(0 0 100% 0)',opacity:.2}]),z=()=>gh.remove();g.addEventListener('finish',z);g.addEventListener('cancel',z)}
+  for(const e of nu.children)if(Q(e))anima(e,[{opacity:0},{opacity:1}],{duration:280,delay:60,fill:'backwards'})}
 
 $('nav').insertAdjacentHTML('beforeend',Object.entries(NAV).map(([k,t])=>`<button data-a="tab" data-v="${k}">${svg(k)}<span>${t}</span></button>`).join(''));
 const oscuro=()=>getComputedStyle(document.documentElement).colorScheme==='dark'||(getComputedStyle(document.documentElement).colorScheme.includes('light dark')&&matchMedia('(prefers-color-scheme:dark)').matches);
