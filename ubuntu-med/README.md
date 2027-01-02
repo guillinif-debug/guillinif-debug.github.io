@@ -114,3 +114,9 @@ La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`
 - `secc` ya no anima la altura: la solapa que se abre se descubre con `clip-path`, la que se cierra se pliega con una copia (`.fantasma2`) dentro del mismo contenedor, y lo de abajo se desliza con `transform`, solo lo que está a la vista.
 - `pasa()` no copia la pantalla si tiene más de 1.400 elementos; ahí solo entra la nueva.
 - La próxima página es la 25.
+
+### Página 25: la pantalla nueva crece desde lo que tocaste
+- Como en HarmonyOS: al abrir una materia o un tema, un panel con el color de la materia crece desde la tarjeta tocada hasta llenar la pantalla, la de atrás se achica y se apaga, y después el panel se desvanece sobre la pantalla nueva.
+- `pasa(f,crecer,lleno)`: cuando `f` dibuja la pantalla entera (`go`, `rutaV`), la pantalla vieja se mueve al fundido en vez de copiarse, así también los temas largos tienen transición. `cambiaCap` sigue copiando, porque actualiza la pantalla que ya está.
+- `entra()` espera a que el panel termine (`tarde`).
+- La próxima página es la 26.
