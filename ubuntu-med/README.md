@@ -108,3 +108,9 @@ La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`
 ### Página 23: cambio de pantalla sin corte
 - `pasa(f)`: antes de dibujar la pantalla nueva copia `main` en una capa fija (`body>.pasa`), dibuja la nueva y desvanece la copia en 230 ms mientras entra la nueva. Se usa en `go()`, al volver al índice (`rutaV`) y al entrar a un capítulo (`cambiaCap`).
 - La próxima página es la 24.
+
+### Página 24: movimiento liviano en temas largos
+- Semiología iba fluida porque sus temas son cortos (unos 1.600 caracteres, contra 12.000 en promedio en las demás). En los largos, animar la altura obligaba al celular a recalcular y repintar toda la página en cada cuadro.
+- `secc` ya no anima la altura: la solapa que se abre se descubre con `clip-path`, la que se cierra se pliega con una copia (`.fantasma2`) dentro del mismo contenedor, y lo de abajo se desliza con `transform`, solo lo que está a la vista.
+- `pasa()` no copia la pantalla si tiene más de 1.400 elementos; ahí solo entra la nueva.
+- La próxima página es la 25.
