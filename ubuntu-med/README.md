@@ -138,3 +138,10 @@ La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`
 - Google en la web: PKCE (vuelve con `?code=`). En la app de Android, Google no deja entrar en el visor web: la app abre Chrome con `?enlace=CÓDIGO`, ahí se entra con Google y se confirma con un código de 4 letras que muestran las dos; la función `med-enlace` guarda el hash del código y la app lo canjea por un enlace mágico de un solo uso (10 minutos).
 - El script del principio (`__umedVuelta`) guarda lo que trae la dirección al volver de Google o del correo y la limpia antes de que la página la lea.
 - La próxima página es la 29.
+
+### Página 29: tarjetas más limpias, estilo HarmonyOS 7
+- Dentro de cada solapa, las listas donde cada renglón es «Dato: explicación» (o «**Dato:** explicación») se leen como tarjetitas: ícono en un cuadrito del color de la sección, el dato en negrita y la explicación debajo (`miniT()`, al final de `tarjetas()`, solo fuera del modo capítulos). Las listas que no siguen ese patrón quedan como estaban.
+- El porcentaje y la barra de cada solapa toman el color de su ícono (`--h`), no un rosa fijo; la barra es fina y se esconde con la solapa abierta.
+- El título de arriba entra en dos renglones más chicos, en vez de cortarse.
+- El contenido no cambió, tampoco el de Pediatría.
+- La próxima página es la 30.

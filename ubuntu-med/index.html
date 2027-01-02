@@ -3,7 +3,7 @@
 <title>Ubuntu Med</title>
 <meta name="description" content="App de estudio de medicina en español: cada materia ordenada por temas, con apuntes, preguntas, tarjetas y láminas juntos. Plan por fecha de examen, simulacros, escalas y calculadoras. Funciona sin internet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="28">
+<meta name="pagina" content="29">
 <meta name="theme-color" content="#a30f22">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ubuntu Med">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -388,6 +388,23 @@ body.int:not(.ext):has(main>.doc.con2:not(.una)) header{max-width:1328px}}
 /* Pagina 22: de noche el fondo de lectura es casi negro, con un toque del color de la materia arriba */
 :root[data-theme=dark]:not([data-papel=vidrio]) :is(.int .doc.con2 #texto,.int .txt .sec.ta:not(.vis)){background-image:linear-gradient(180deg,color-mix(in srgb,var(--k) 11%,transparent),transparent 260px)!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-papel=vidrio]) :is(.int .doc.con2 #texto,.int .txt .sec.ta:not(.vis)){background-image:linear-gradient(180deg,color-mix(in srgb,var(--k) 11%,transparent),transparent 260px)!important}}
+
+/* Pagina 29: tarjetas mas limpias, estilo HarmonyOS 7 */
+.int .doc .txt .sec.ta>ul.mt2{display:grid;gap:10px;margin:8px 0 16px;padding:0}
+.int .doc .txt .sec.ta>ul.mt2>li{display:flex;align-items:flex-start;gap:14px;margin:0;padding:14px 16px 15px;border-radius:22px;border:0;box-shadow:none;background:rgba(var(--h),var(--d0,.06) var(--d1,.065))}
+.int .doc .txt .sec.ta>ul.mt2>li::before{display:none}
+.mt2 .mi{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:rgba(var(--h),var(--d0,.14) var(--d1,.2));color:rgb(var(--h))}
+.mt2 .mi>svg{position:static!important;inset:auto!important;margin:0!important;width:23px!important;height:23px!important;opacity:1!important;background:none!important;padding:0!important;color:rgb(var(--h))}
+.mt2 .mb{display:flex;flex-direction:column;gap:3px;min-width:0;padding-top:1px}
+.mt2 .mb>b{font-size:calc(var(--lt,18px)*.93);line-height:1.3;font-weight:650;color:var(--tinta)}
+.mt2 .mb>span{font-size:calc(var(--lt,18px)*.85);line-height:1.45;color:var(--soft)}
+.mt2 .mb>span strong{color:var(--tinta)}
+.int .doc .txt .sec.ta>.sp1::before{color:rgb(var(--h));background:rgba(var(--h),var(--d0,.12) var(--d1,.18));box-shadow:none;font-size:13px;padding:2px 9px}
+.int .doc .txt .sec.ta>.sb{height:3px}
+.int .doc .txt .sec.ta>.sb::before{background:rgb(var(--h))}
+.int .doc .txt .sec.ta.ab>.sb{display:none}
+.int .doc .txt .sec.ta>.tit::after{font-size:15.5px;line-height:1.42}
+html body.enc #mini,html body.int.enc #pasos~.logo #mini{white-space:normal;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;line-height:1.22;padding:7px 16px}
 </style>
 <script>
 /* Cuentas: la vuelta de Google o de un correo de Ubuntu Med trae datos en la direccion. Se guardan y se limpia la direccion antes de que la pagina la lea */
@@ -1127,7 +1144,9 @@ function tarjetas(){const c=$('texto'),id=arg.id;if(!c||!c.closest('.leer'))retu
   H.forEach((h,i)=>{const s=h.closest('.sec'),k=claveS(h),[ic,hu]=R?iconoR(h.textContent,s.dataset.k,i):iconoS(h.textContent,s.dataset.k,i);s.classList.add('ta','h-'+hu);h.classList.add('tit');h.dataset.a='secc';h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',A.has(k));if(A.has(k))s.classList.add('ab');
     let x='';for(const e of s.querySelectorAll('p,li,tr')){if(h.contains(e)||e.closest('.caja')||e.matches('li p'))continue;const t=(e.matches('tr')?[...e.cells].map(z=>z.textContent.trim()).filter(Boolean).join(': '):e.textContent.trim());if(e.querySelector('th'))continue;x+=(x?/[.;:!?]$/.test(x)?' ':'. ':'')+t;if(x.length>230)break}h.dataset.x=x.length>230?x.slice(0,228).replace(/\s\S*$/,'')+'…':x;
     const f=document.createElement('div');f.innerHTML=`<i class="st" aria-hidden="true">${svgT([ic,hu])}</i><i class="sx" aria-hidden="true">${svgT(['ir',''])}</i><button class="fav" data-a="favS" aria-pressed="${F.includes(k)}" aria-label="Guardar esta sección en favoritos">${svgT(['estre',''])}</button>`;s.append(...f.childNodes);pintaS(s,L[k]||0)});
-  if(R)ponRuta(c);totalS()}
+  if(R)ponRuta(c);else miniT(c);totalS()}
+/* Pagina 29: dentro de cada solapa, las listas de "Dato: explicacion" se leen como tarjetitas con icono, como en HarmonyOS 7 */
+function miniT(c){for(const u of c.querySelectorAll('.sec.ta>ul')){const I=[...u.children];if(I.length<2||I.length>14)continue;const P=I.map(li=>{if(li.querySelector('ul,ol,table,img,figure,.scroll'))return null;const f=li.firstChild;if(f?.nodeName==='STRONG'&&/:\s*$/.test(f.textContent)){const t=f.textContent.replace(/:\s*$/,'').trim();return t.length>1&&t.length<50&&li.textContent.length-f.textContent.length>3?[t,[...li.childNodes].slice(1)]:null}if(f?.nodeType===3){const m=/^([^:]{2,48}):\s+/.exec(f.textContent);if(m&&!/\d$/.test(m[1])){const r=document.createTextNode(f.textContent.slice(m[0].length));return[m[1].trim(),[r,...[...li.childNodes].slice(1)]]}}return null});if(P.some(x=>!x))continue;u.classList.add('mt2');let an='';P.forEach(([t,R],i)=>{const li=I[i];let[ic,hu]=icoT(t,'');if(ic==='ficha'||hu==='p'){ic=['hoja','lista','apunte','puntos','globo','diana','nudo'][i%7];hu=RUE[i%7]}if(hu===an)hu=RUE[(RUE.indexOf(hu)+2+i)%7];an=hu;const d=document.createElement('span');d.className='mb';const b=document.createElement('b');b.textContent=t;const x=document.createElement('span');x.append(...R);const q=x.firstChild;if(q?.nodeType===3)q.textContent=q.textContent.replace(/^\s*(\S)/,z=>z.toUpperCase());d.append(b,x);const g=document.createElement('i');g.className='mi';g.setAttribute('aria-hidden','true');g.innerHTML=svgT([ic,hu]);li.replaceChildren(g,d);li.classList.add('h-'+hu)})}}
 /* Ruta: arg.sc dice que capsula se esta leyendo. Todo el texto sigue en la pagina, en su orden */
 const enRuta=()=>!!document.querySelector('#texto.ruta.tars');
 function ponRuta(c){const r2=c.matches('.r2');let n='',ant=null;for(const s of c.children){if(s.matches('.cap')){n=s.textContent.trim();ant?.classList.add('fin');ant=null}else if(s.matches('.ta')){if(!ant)s.classList.add('ini');s.querySelector('.tit').dataset.c=n;ant=s}}ant?.classList.add('fin');
