@@ -124,4 +124,8 @@ La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`
 ### Página 26: Ginecología con solapas como Pediatría
 - Los 31 temas de Ginecología (`ruta: 2`) dejan de abrirse por capítulos: al armar la biblioteca (`junta()`), a los temas de `gine` se les quita `ruta`, y se leen con una tarjeta por sección que se abre y se cierra, igual que Pediatría. El archivo `biblioteca-10.json` no cambia.
 - Pediatría no se tocó.
-- La próxima página es la 27.
+- La próxima página era la 27.
+
+### Página 27: Ginecología sin capítulos también con datos guardados
+- En el celular de Fabián los temas de Ginecología seguían por capítulos: sus datos guardados traen copias de esos temas con `ruta`, y pisaban la biblioteca. Ahora `sinRuta()` corre también en `aplica()`, después de juntar la biblioteca con lo guardado.
+- La próxima página es la 28.
