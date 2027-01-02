@@ -92,3 +92,10 @@ La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`
 - «Lo esencial», el botón Seguir/Empezar y Capítulos tienen el mismo ancho (hasta 880px) y la tarjeta no deja aire de más abajo.
 - Desde 1340px de ancho, Capítulos va en una columna a la derecha (320 a 380px, fija al bajar) y el texto sigue a la izquierda. En celular y tablet queda todo en una columna.
 - Recordá subir `ubuntu-med-android/pagina.json` junto con `<meta name="pagina">`. La próxima página es la 21.
+
+### Página 21: movimiento al estilo HarmonyOS 7
+- Curva de fricción `cubic-bezier(.2,0,.1,1)` y unos 340 ms (`CU` y `TD` junto a `mueve`). Se respeta «reducir movimiento».
+- Lectura por capítulos (`cambiaCap`): al abrir otro subtema del mismo capítulo, la solapa vieja se pliega a la vista (copia `.fantasma`), la nueva se despliega con `clip-path` y las demás se deslizan. El título tocado queda quieto si está a la vista, o sube bajo la barra.
+- Al entrar a un capítulo o volver al índice, entrada corta (`entrada()`), sin el salto de antes.
+- Temas con solapas sueltas (`secc`): la tarjeta cambia de alto suave al abrir y al cerrar.
+- Cambio de pantalla (`entra`): misma curva, 320 ms. La próxima página es la 22.
