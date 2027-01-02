@@ -120,3 +120,8 @@ La pantalla `simulacros` reúne todos, fuera de las materias: uno por archivo (`
 - `pasa(f,crecer,lleno)`: cuando `f` dibuja la pantalla entera (`go`, `rutaV`), la pantalla vieja se mueve al fundido en vez de copiarse, así también los temas largos tienen transición. `cambiaCap` sigue copiando, porque actualiza la pantalla que ya está.
 - `entra()` espera a que el panel termine (`tarde`).
 - La próxima página es la 26.
+
+### Página 26: Ginecología con solapas como Pediatría
+- Los 31 temas de Ginecología (`ruta: 2`) dejan de abrirse por capítulos: al armar la biblioteca (`junta()`), a los temas de `gine` se les quita `ruta`, y se leen con una tarjeta por sección que se abre y se cierra, igual que Pediatría. El archivo `biblioteca-10.json` no cambia.
+- Pediatría no se tocó.
+- La próxima página es la 27.

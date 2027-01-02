@@ -3,7 +3,7 @@
 <title>Ubuntu Med</title>
 <meta name="description" content="App de estudio de medicina en español: cada materia ordenada por temas, con apuntes, preguntas, tarjetas y láminas juntos. Plan por fecha de examen, simulacros, escalas y calculadoras. Funciona sin internet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="25">
+<meta name="pagina" content="26">
 <meta name="theme-color" content="#a30f22">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ubuntu Med">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1536,7 +1536,8 @@ let rt;const refresca=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(document.activ
 const aplica=o=>{ix=null;for(const c of COLS)S[c]=Object.fromEntries(Object.entries({...base[c],...o[c]}).filter(([i])=>!o.del?.[c]?.includes(i)));S.me=o.me||{};ultimo=o.at||0;prepara()};
 /* Biblioteca publicada junto a la app. Para actualizarla: nuevo nombre de archivo aca y en el repositorio */
 const OFICIAL='biblioteca-10.json';let ofi={},impo={},bajando=false,falloBib=false;
-const junta=()=>{base={};for(const c of COLS)base[c]={...ofi[c],...impo[c]}};
+/* Pagina 26: Ginecologia se lee con solapas como Pediatria, sin el modo de capitulos */
+const junta=()=>{base={};for(const c of COLS)base[c]={...ofi[c],...impo[c]};const T=base.topics;if(T)for(const k in T){const t=T[k];if(t?.ruta&&t.subject==='gine'){const{ruta,...r}=t;T[k]=r}}};
 async function local(){let o=null;
   try{await idb.abre();ofi=await idb.get('oficial')||{};impo=await idb.get('biblioteca')||{};o=await idb.get('umed');enIdb=true;if(ofi.archivo||impo.topics||impo.questions)junta()}catch{enIdb=false}
   aplica(o||ls.get('umed')||{});bajando=!window.claude&&ofi.archivo!==OFICIAL;mode='local';const ok=enIdb||ls.set('umed-ok',1);$('sync').textContent=ok?'Guardado en este dispositivo':'Vista previa, no guarda';if(!ok)say('Este navegador no permite guardar: tu progreso se pierde al cerrar.');refresca();if(bajando)baja()}
