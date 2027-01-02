@@ -47,6 +47,8 @@ Una ficha es un apunte con `"ficha": 1` puesto primero en su tema. Se arma con l
 ## Cambiar `index.html`
 
 - `<meta name="pagina">` es el número de la página. La app de Android no reemplaza su página por una publicada con un número menor: subirlo en cada cambio de diseño o de funciones.
+- Subir también `ubuntu-med-android/pagina.json` al mismo número. Dentro de la app de Android la página lo lee al abrir y al volver a la app: si hay una más nueva, la app ya la bajó y la pantalla se recarga sola (o muestra «Ya está la página nueva», si la persona ya estaba usando la app). Si después de dos intentos sigue igual, pide cerrar la app del todo y abrirla: la app busca la página como mucho cada 30 minutos mientras sigue abierta.
+- La lectura se acomoda sola a la pantalla (página 19): bordes finos en el teléfono, la hoja crece hasta 1000 px en pantallas grandes y el texto se corta en unas 47 letras «em».
 - Los colores de día y de noche se escriben `var(--d0,color de día) var(--d1,color de noche)`, no `light-dark()`: los visores web anteriores a Chrome 123, como los de muchos Android sin actualizar, no lo entienden. `color-mix()` sí se puede usar con `--c`, `--k`, `--a` o `--ink` como primer color: para esos visores se calcula al abrir.
 - Para que la app se sienta fluida: sin `backdrop-filter`, sin animaciones que cambien algo distinto de `transform` u `opacity`, y nada que mida la pantalla en cada paso del deslizamiento.
 

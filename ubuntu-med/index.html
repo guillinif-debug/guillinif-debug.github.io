@@ -3,7 +3,7 @@
 <title>Ubuntu Med</title>
 <meta name="description" content="App de estudio de medicina en español: cada materia ordenada por temas, con apuntes, preguntas, tarjetas y láminas juntos. Plan por fecha de examen, simulacros, escalas y calculadoras. Funciona sin internet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="pagina" content="18">
+<meta name="pagina" content="19">
 <meta name="theme-color" content="#a30f22">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ubuntu Med">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -356,14 +356,21 @@ body.int{font-family:var(--u);-webkit-font-smoothing:antialiased}.int :is(h1,h2,
 /* en la computadora, la flecha de volver queda pegada al título del tema */
 @media(min-width:761px){body.int:not(.ext):has(main>.doc) header{max-width:888px}}
 /* fotos de los apuntes: marco claro con borde del color de la materia (página 17) */
-.int .fig .foto{padding:6px;border-radius:24px;background:#fff;border:1.5px solid color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:var(--fil),0 8px 22px -14px rgba(0,0,0,.45)}.int .fig .foto img{border-radius:17px;max-height:620px;object-fit:contain}.int .fig{margin:18px 0 20px}.int .fig figcaption{padding:0 6px}
+.int .fig .foto{padding:6px;border-radius:24px;background:#fff;border:1.5px solid color-mix(in srgb,var(--k) 45%,transparent);box-shadow:var(--fil),0 8px 22px -14px rgba(0,0,0,.45)}.int .fig .foto img{border-radius:17px;max-height:min(620px,78vh);object-fit:contain}.int .fig{margin:18px 0 20px}.int .fig figcaption{padding:0 6px}
 .mapa pre{margin:0;padding:14px 16px;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;color:var(--ink)}.mapa{margin:12px 0 16px}
 /* lectura de los temas (página 18, CSS de Fabián, con su versión de día): gris suave, negritas nítidas, subtítulos del color de la materia con línea fina y más aire entre viñetas. Infectología usa el verde que eligió. El tamaño sigue a «Tamaño, letra y hoja» (--lt). */
-.int .txt{--sub:var(--k);max-width:720px;margin-inline:auto;font-size:var(--lt,16px);line-height:1.72;color:var(--d0,#334155) var(--d1,#cbd5e1)}
+.int .txt{--sub:var(--k);max-width:min(100%,47em);margin-inline:auto;font-size:var(--lt,clamp(16px,15px + .35vw,19px));line-height:1.72;color:var(--d0,#334155) var(--d1,#cbd5e1)}
 .int .txt.m-infecto{--sub:var(--d0,#15803d) var(--d1,#86efac)}
 .int .txt :is(strong,b){color:var(--d0,#0f172a) var(--d1,#f8fafc);font-weight:600}
 .int .txt h3:not(.caja h3):not(.sec>:first-child){margin:2rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--d0,rgba(15,23,42,.1)) var(--d1,rgba(255,255,255,.08));font-size:1.08em;font-weight:600;color:var(--sub)}
 .int .txt li{margin-bottom:.85rem}.int .txt li::before{background:var(--sub);opacity:.65}
+/* página 19: la lectura se acomoda a cada pantalla. Teléfono: bordes finos y tarjetas casi de lado a lado. Tablet y computadora: la hoja crece hasta 1000 px y el texto se corta en unas 47 letras «em» para que las líneas no queden largas. Horizontal en teléfono: fotos que entran en la altura */
+.int main:has(>.doc){padding-inline:clamp(10px,3.2vw,34px)}
+.int .doc{max-width:min(100%,1000px)}
+@media(min-width:761px){body.int:not(.ext):has(main>.doc) header{max-width:1068px}}
+.int .txt .sec,.int .doc.sola .ruta .sec.ta.ab,.doc.con2 #texto{padding-inline:clamp(14px,4.2vw,36px)}
+@media(max-width:480px){.int .txt .sec{margin-inline:-4px;border-radius:22px}}
+@media(orientation:landscape) and (max-height:560px){.int .txt{max-width:min(100%,54em)}.int .fig .foto img{max-height:70vh}}
 </style>
 <script>/* Visores web anteriores a Chrome 123: no conocen color-mix() o lo pintan mal en las sombras. Cada mezcla se calcula aca y queda como variable junto al color de su materia */
 if(!CSS.supports('color','light-dark(red,red)'))(()=>{
@@ -1489,4 +1496,18 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 addEventListener('pointerdown',e=>{if(quieto.matches)return;const t=e.target.closest?.('.main,.mos button,.cap,.lista>.fila,.lam,.opt,.rec button,.exa,.cual,.glass,nav button');if(!t||t.closest('#texto,.lb'))return;const r=t.getBoundingClientRect(),l=document.createElement('span');l.className='hm-l';l.setAttribute('aria-hidden','true');l.style.setProperty('--hx',(e.clientX-r.left)+'px');l.style.setProperty('--hy',(e.clientY-r.top)+'px');if(getComputedStyle(t).position==='static')t.style.position='relative';t.append(l);l.addEventListener('animationend',()=>l.remove(),{once:true});setTimeout(()=>l.remove(),900)},{passive:true});
 if(!window.claude&&'serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+
+/* Dentro de la app de Android: si ya hay una página publicada más nueva que esta, la app la baja sola al abrir y esta pantalla se recarga para mostrarla.
+   El número publicado está en ../ubuntu-med-android/pagina.json (la app no lo toma de sus archivos). Subirlo junto con <meta name="pagina">. */
+(()=>{if(!window.UbuntuMedApp)return;const mio=+(document.querySelector('meta[name="pagina"]')?.content||0),K='umed-pag-';let toco=false,ult=0;
+addEventListener('pointerdown',()=>{toco=true},{capture:true,passive:true});
+const cartel=(t,d,f)=>{const m=$('msj');if(!m)return;m.innerHTML=`<button class="mt"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#0A59F7"/><path d="M9 16a7 7 0 1 1 2 5M9 21v-5h5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>${t}</b><small>${d}</small></span></button>`;m.querySelector('.mt').onclick=f;m.hidden=false;m.offsetHeight;m.classList.add('on')};
+const mira=async()=>{if(Date.now()-ult<12e4)return;ult=Date.now();let n=0;try{const r=await fetch('../ubuntu-med-android/pagina.json',{cache:'no-store'});n=+(await r.json()).pagina||0}catch(e){return}
+  if(!(n>mio)){try{sessionStorage.removeItem(K+mio)}catch(e){}return}
+  let v=0;try{v=+(sessionStorage.getItem(K+n)||0)}catch(e){}
+  const otra=()=>{try{sessionStorage.setItem(K+n,v+1)}catch(e){}location.reload()};
+  if(v>=2){cartel('Hay una versión nueva de la página','Cierra Ubuntu Med del todo y ábrela de nuevo para verla',()=>msjFuera());return}
+  if(!toco&&v===0){setTimeout(()=>{if(!toco&&!document.querySelector('main textarea'))otra();else cartel('Ya está la página nueva','Toca para verla',otra)},9e3);return}
+  setTimeout(()=>cartel('Ya está la página nueva','Toca para verla',otra),v?3e3:9e3)};
+setTimeout(mira,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(mira,1500)})})();
 </script></body></html>
